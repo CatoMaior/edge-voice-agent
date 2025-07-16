@@ -12,7 +12,7 @@ def calculate_stats(values, precision=2):
         "min": round(min(values), precision),
         "max": round(max(values), precision),
         "avg": round(sum(values) / len(values), precision),
-        "std": round(np.std(values, ddof=1), precision) if len(values) > 1 else 0
+        "std": round(np.std(values), precision) if len(values) > 1 else 0
     }
 
 def format_results(test_results, test_runners, disabled_components=None):
