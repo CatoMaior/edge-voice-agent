@@ -33,7 +33,7 @@ def run_performance_tests(run_transcription=True, run_synthesis=True, run_llm=Tr
 
     if not test_runners:
         print("All components disabled. No tests to run.")
-        return
+        return None
 
     print("Warming up the system...")
 
@@ -119,3 +119,6 @@ def run_performance_tests(run_transcription=True, run_synthesis=True, run_llm=Tr
     if should_save_results:
         saved_path = save_results(results_string)
         print(f"Results saved to: {saved_path}")
+
+    # Always return the results string
+    return results_string
