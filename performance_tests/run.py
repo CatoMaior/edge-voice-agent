@@ -6,7 +6,8 @@ from .synthesis_test import SynthesisTest
 from .llm_inference_test import LLMInferenceTest
 from .utils import format_results, save_results
 
-def run_performance_tests(run_transcription=True, run_synthesis=True, run_llm=True, should_save_results=False):
+def run_performance_tests(run_transcription=True, run_synthesis=True, run_llm=True,
+                          should_save_results=False, single_case=False):
     """Main function to run all performance tests"""
     from core.config import Config
 
@@ -67,7 +68,10 @@ def run_performance_tests(run_transcription=True, run_synthesis=True, run_llm=Tr
 
     print("Starting performance test...")
 
-    for idx, text in enumerate(tqdm(texts, desc="Processing texts")):
+    # If single_case is True, only use the first text
+    test_texts = [texts[0]] if single_case else texts
+
+    for idx, text in enumerate(tqdm(test_texts, desc="Processing texts")):
         output_file = os.path.join(output_dir, f"text_{idx + 1}.wav")
 
         if run_synthesis:

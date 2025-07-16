@@ -11,6 +11,8 @@ def parse_arguments():
                         help="Skip LLM inference performance tests")
     parser.add_argument("--save", action="store_true",
                         help="Save performance results to a file")
+    parser.add_argument("--single-case", action="store_true",
+                        help="Run only a single test case (for quick testing)")
     return parser.parse_args()
 
 if __name__ == "__main__":
@@ -19,7 +21,8 @@ if __name__ == "__main__":
         run_transcription=not args.no_transcription,
         run_synthesis=not args.no_synthesis,
         run_llm=not args.no_llm,
-        should_save_results=args.save
+        should_save_results=args.save,
+        single_case=args.single_case
     )
 
     # If --save wasn't used, ask the user if they want to save results
