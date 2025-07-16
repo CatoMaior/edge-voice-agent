@@ -1,0 +1,37 @@
+Performance Test Results:
+
+Synthesis (piper):
+  RAM Usage:
+    Minimum: 183.5 MB
+    Maximum: 194.0 MB
+    Average: 187.1 MB
+    Std Dev: 4.02 MB
+  Real-Time Factor (RTF):
+    Minimum: 0.132
+    Maximum: 0.199
+    Average: 0.147
+    Std Dev: 0.029
+
+Transcription (moonshine):
+  RAM Usage:
+    Minimum: 55.03 MB
+    Maximum: 75.52 MB
+    Average: 65.92 MB
+    Std Dev: 8.45 MB
+  Real-Time Factor (RTF):
+    Minimum: 0.178
+    Maximum: 0.197
+    Average: 0.187
+    Std Dev: 0.008
+
+LLM inference (granite3.3:8b):
+  RAM Usage:
+    Minimum: 6051.25 MB
+    Maximum: 6053.75 MB
+    Average: 6052.55 MB
+    Std Dev: 1.04 MB
+  Evaluation Rate:
+    Minimum: 2.37 token/s
+    Maximum: 2.38 token/s
+    Average: 2.37 token/s
+    Std Dev: 0.0 token/s
