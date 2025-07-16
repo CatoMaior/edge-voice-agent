@@ -1,5 +1,6 @@
 import argparse
 from performance_tests.run import run_performance_tests
+from performance_tests.utils import save_results
 
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Run performance tests for pipeline components.")
@@ -17,7 +18,7 @@ def parse_arguments():
 
 if __name__ == "__main__":
     args = parse_arguments()
-    run_performance_tests(
+    results_output = run_performance_tests(
         run_transcription=not args.no_transcription,
         run_synthesis=not args.no_synthesis,
         run_llm=not args.no_llm,
@@ -26,15 +27,9 @@ if __name__ == "__main__":
     )
 
     # If --save wasn't used, ask the user if they want to save results
-    if not args.save:
+    if not args.save and results_output:
         user_input = input("\nDo you want to save these results? [Y/n]: ").strip().lower()
         if user_input == '' or user_input == 'y':
-            # Run again with save option enabled
-            from performance_tests.utils import save_results
-            from performance_tests.run import run_performance_tests
-            results = run_performance_tests(
-                run_transcription=not args.no_transcription,
-                run_synthesis=not args.no_synthesis,
-                run_llm=not args.no_llm,
-                should_save_results=True
-            )
+            # Save the results that were already generated
+            saved_path = save_results(results_output)
+            print(f"Results saved to: {saved_path}")
