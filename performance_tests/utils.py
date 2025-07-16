@@ -2,6 +2,7 @@ import os
 import platform
 import numpy as np
 from datetime import datetime
+from .constants import PRECISION_MAP
 
 def calculate_stats(values, precision=2):
     """Calculate min, max, average, and standard deviation from a list of values"""
@@ -9,10 +10,10 @@ def calculate_stats(values, precision=2):
         return {"min": 0, "max": 0, "avg": 0, "std": 0}
 
     return {
-        "min": round(min(values), precision),
-        "max": round(max(values), precision),
-        "avg": round(sum(values) / len(values), precision),
-        "std": round(np.std(values), precision) if len(values) > 1 else 0
+        "min": min(values),
+        "max": max(values),
+        "avg": sum(values) / len(values),
+        "std": np.std(values) if len(values) > 1 else 0
     }
 
 def format_results(test_results, test_runners, disabled_components=None):
@@ -23,28 +24,6 @@ def format_results(test_results, test_runners, disabled_components=None):
         results_string += "\nDisabled Components:\n"
         for component in disabled_components:
             results_string += f"  - {component.replace('_', ' ').capitalize()}\n"
-
-    def format_metric(metric_name, stats):
-        metric_info = {
-            "ram_usage": ("RAM Usage", "MB"),
-            "rtf": ("Real-Time Factor (RTF)", ""),
-            "eval_rate": ("Evaluation Rate", "token/s")
-        }
-
-        if metric_name not in metric_info:
-            return ""
-
-        label, unit = metric_info[metric_name]
-        formatted = f"  {label}:\n"
-
-        unit_suffix = f" {unit}" if unit else ""
-
-        formatted += f"    Minimum: {stats['min']}{unit_suffix}\n"
-        formatted += f"    Maximum: {stats['max']}{unit_suffix}\n"
-        formatted += f"    Average: {stats['avg']}{unit_suffix}\n"
-        formatted += f"    Std Dev: {stats['std']}{unit_suffix}\n"
-
-        return formatted
 
     for test_name, result in test_results.items():
         test = next((t for t in test_runners if t.name == test_name), None)
@@ -57,6 +36,29 @@ def format_results(test_results, test_runners, disabled_components=None):
             results_string += format_metric(metric_name, stats)
 
     return results_string
+
+def format_metric(metric_name, stats):
+    metric_info = {
+        "ram_usage": ("RAM Usage", "MB"),
+        "rtf": ("Real-Time Factor (RTF)", ""),
+        "eval_rate": ("Evaluation Rate", "token/s")
+    }
+
+    if metric_name not in metric_info:
+        return ""
+
+    label, unit = metric_info[metric_name]
+    precision = PRECISION_MAP.get(metric_name, 2)
+    formatted = f"  {label}:\n"
+
+    unit_suffix = f" {unit}" if unit else ""
+
+    formatted += "    Minimum: {:.{prec}f}{unit}\n".format(stats['min'], prec=precision, unit=unit_suffix)
+    formatted += "    Maximum: {:.{prec}f}{unit}\n".format(stats['max'], prec=precision, unit=unit_suffix)
+    formatted += "    Average: {:.{prec}f}{unit}\n".format(stats['avg'], prec=precision, unit=unit_suffix)
+    formatted += "    Std Dev: {:.{prec}f}{unit}\n".format(stats['std'], prec=precision, unit=unit_suffix)
+
+    return formatted
 
 def save_results(results_string):
     """Save results to a log file and create a symlink to the latest results"""

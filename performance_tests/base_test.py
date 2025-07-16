@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from .utils import calculate_stats
+from .constants import PRECISION_MAP
 
 class PerformanceTest(ABC):
     """Base class for performance tests"""
@@ -32,15 +33,8 @@ class PerformanceTest(ABC):
 
     def get_results(self):
         """Calculate statistics for the collected metrics"""
-        precision_map = {
-            "rtf": 3,
-            "ram_usage": 2,
-            "eval_rate": 2
-        }
-
         results = {
-            "ram_usage": calculate_stats(self.metrics["ram_usages"],
-                                        precision_map.get("ram_usage", 2))
+            "ram_usage": calculate_stats(self.metrics["ram_usages"], PRECISION_MAP.get("ram_usage", 2))
         }
 
         for metric_name, values in self.metrics.items():
@@ -52,7 +46,7 @@ class PerformanceTest(ABC):
                 else:
                     base_name = metric_name.rstrip("s")
 
-                precision = precision_map.get(base_name, 2)
+                precision = PRECISION_MAP.get(base_name, 2)
 
                 results[base_name] = calculate_stats(values, precision)
 
