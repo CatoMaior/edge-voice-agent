@@ -1,16 +1,18 @@
 import os
 import platform
+import numpy as np
 from datetime import datetime
 
 def calculate_stats(values, precision=2):
-    """Calculate min, max, and average from a list of values"""
+    """Calculate min, max, average, and standard deviation from a list of values"""
     if not values:
-        return {"min": 0, "max": 0, "avg": 0}
+        return {"min": 0, "max": 0, "avg": 0, "std": 0}
 
     return {
         "min": round(min(values), precision),
         "max": round(max(values), precision),
-        "avg": round(sum(values) / len(values), precision)
+        "avg": round(sum(values) / len(values), precision),
+        "std": round(np.std(values, ddof=1), precision) if len(values) > 1 else 0
     }
 
 def format_results(test_results, test_runners, disabled_components=None):
@@ -40,6 +42,7 @@ def format_results(test_results, test_runners, disabled_components=None):
         formatted += f"    Minimum: {stats['min']}{unit_suffix}\n"
         formatted += f"    Maximum: {stats['max']}{unit_suffix}\n"
         formatted += f"    Average: {stats['avg']}{unit_suffix}\n"
+        formatted += f"    Std Dev: {stats['std']}{unit_suffix}\n"
 
         return formatted
 
