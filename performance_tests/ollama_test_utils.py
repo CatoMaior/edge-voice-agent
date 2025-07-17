@@ -73,7 +73,7 @@ def get_ram_usage():
         time.sleep(1)
     return round(max_ram_usage, 2)
 
-def get_stats(model_name, model_input="Hi!"):
+def get_stats(model_name, dry_run=False):
     """
     Retrieves statistics for a given model during inference with ollama.
 
@@ -84,6 +84,12 @@ def get_stats(model_name, model_input="Hi!"):
     Returns:
         dict: A dictionary containing the model's statistics, including RAM usage.
     """
+
+    if not dry_run:
+        model_input = "Hi!"
+    else:
+        model_input = "What's after 1? No explaination just answer"
+
     global chat_completed, ram_usage
     chat_completed = False
     ram_usage = 0
