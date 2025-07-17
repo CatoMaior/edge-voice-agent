@@ -46,6 +46,20 @@ class LLMHandler:
             self.logger.critical(f"Failed to pull the model: {e}")
             return False
 
+    def stop_generation(self):
+        """Stop the model currently generating text by killing the ollama runner process."""
+        try:
+            self.logger.debug("Stopping model generation by killing ollama runner process")
+            ret = os.system("sudo pkill -f 'ollama runner'")
+            if ret != 0:
+                self.logger.warning("Failed to stop model generation. Command returned non-zero exit code.")
+                return False
+            self.logger.debug("Successfully stopped model generation")
+            return True
+        except Exception as e:
+            self.logger.error(f"Error while stopping model generation: {e}")
+            return False
+
     def chat(self, model_name, messages):
         """Send messages to the LLM and get a response."""
         try:
