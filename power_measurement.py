@@ -128,31 +128,26 @@ def transcribe(wav_file):
         print(f"Failed to initialize transcriber: {e}")
         transcription_running = False  # Make sure flag is False if initialization fails
 
-def continuous_synthesis(text):
-    """Run continuous synthesis in a separate thread"""
+def synthesize(text):
+    """Run synthesis in a separate thread"""
     global synthesis_running
     try:
         from core.synthesizer import Synthesizer
         from core.config import Config
         synthesizer = Synthesizer(Config.SYNTHESIS.PIPER_MODEL_PATH)
 
-        print("Starting continuous synthesis...")
-        counter = 0
-        while synthesis_running:
-            try:
-                temp_file = f"/tmp/power_synthesis_{counter}.wav"
-                print("@@@@@@@Start@@@@@")
-                result = synthesizer.save_output(text, temp_file)
-                print("@@@@@@@End@@@@@@@")
-                # Clean up the file to save space
-                if os.path.exists(temp_file):
-                    os.remove(temp_file)
-                counter += 1
-                time.sleep(0.1)  # Small delay between syntheses
-            except Exception as e:
-                print(f"Synthesis error: {e}")
-                time.sleep(1)
+        print("Starting synthesis...")
+        try:
+            temp_file = f"/tmp/power_synthesis.wav"
+            synthesis_running = True
+            result = synthesizer.save_output(text, temp_file)
+            if os.path.exists(temp_file):
+                os.remove(temp_file)
+        except Exception as e:
+            print(f"Synthesis error: {e}")
+        synthesis_running = False
     except Exception as e:
+        synthesis_running = False
         print(f"Failed to initialize synthesizer: {e}")
 
 def continuous_llm(prompt):
@@ -273,15 +268,13 @@ def main(save_report):
         synthesis_text = "This is a test text for speech synthesis power measurement. The quality of a speech synthesizer is judged by its similarity to the human voice and by its ability to be understood clearly."
 
     # Start continuous synthesis
-    synthesis_running = True
-    synthesis_thread = threading.Thread(target=continuous_synthesis, args=(synthesis_text,))
+    synthesis_thread = threading.Thread(target=synthesize, args=(synthesis_text,))
     synthesis_thread.start()
 
     time.sleep(3)  # Wait 3 seconds after starting
     synthesis_readings = measure_power(20)
 
     # Stop synthesis
-    synthesis_running = False
     synthesis_thread.join(timeout=5)
 
     report['synthesis'] = calculate_statistics(synthesis_readings)
