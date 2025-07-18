@@ -200,7 +200,7 @@ def main(save_report):
         print(f"Transcription warmup failed: {e}")
 
     # Start continuous transcription
-    wav_file = "power_meausurement_assets/long.wav"
+    wav_file = "power_measurement_assets/long.wav"
     if not os.path.exists(wav_file):
         print(f"Warning: {wav_file} not found, using fallback")
         wav_file = "wav_performance_tests/dry_run.wav"
