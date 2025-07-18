@@ -245,6 +245,8 @@ def main(save_report):
                     transcription_readings.extend(readings[:-2])
                 else:
                     transcription_readings.extend(readings)
+                print("#########")
+                print(transcription_readings)
             else:
                 # If transcription didn't start, break out of the loop
                 break
