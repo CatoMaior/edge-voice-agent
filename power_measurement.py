@@ -1,335 +1,95 @@
-import subprocess
-import time
-import math
+#!/usr/bin/env python3
+"""
+Power Measurement Tool for Pipeline Components
+
+This script measures the power consumption of different pipeline components:
+- LLM inference
+- Transcription
+- Synthesis
+- Idle state
+
+Usage:
+    python power_measurement.py [options]
+
+Options:
+    --no-llm           Skip LLM power measurement
+    --no-transcription Skip transcription power measurement
+    --no-synthesis     Skip synthesis power measurement
+    --no-idle          Skip idle power measurement
+    --save             Save the results to a file
+    -h, --help         Show this help message and exit
+"""
+
 import sys
-import os
-import statistics
-import random
-import threading
+import argparse
+from power_measurement.utils import calculate_statistics
+from power_measurement.component_tests import (
+    measure_idle_power,
+    measure_llm_power,
+    measure_transcription_power,
+    measure_synthesis_power
+)
+from power_measurement.report import generate_report_string, save_report
 
-# Global flag to track if we're using simulation
-using_simulation = False
+def parse_arguments():
+    """Parse command line arguments."""
+    parser = argparse.ArgumentParser(description="Measure power consumption of pipeline components")
+    parser.add_argument("--no-llm", action="store_true", help="Skip LLM power measurement")
+    parser.add_argument("--no-transcription", action="store_true", help="Skip transcription power measurement")
+    parser.add_argument("--no-synthesis", action="store_true", help="Skip synthesis power measurement")
+    parser.add_argument("--no-idle", action="store_true", help="Skip idle power measurement")
+    parser.add_argument("--save", action="store_true", help="Save the results to a file")
+    return parser.parse_args()
 
-def simulate_adc_output():
-    simulated_output = """
-    3V7_WL_SW_A current(0)={:.8f}A
-    3V3_SYS_A current(1)={:.8f}A
-    1V8_SYS_A current(2)={:.8f}A
-    DDR_VDD2_A current(3)={:.8f}A
-    DDR_VDDQ_A current(4)={:.8f}A
-    1V1_SYS_A current(5)={:.8f}A
-    0V8_SW_A current(6)={:.8f}A
-    VDD_CORE_A current(7)={:.8f}A
-    3V3_DAC_A current(17)={:.8f}A
-    3V3_ADC_A current(18)={:.8f}A
-    0V8_AON_A current(16)={:.8f}A
-    HDMI_A current(22)={:.8f}A
-    3V7_WL_SW_V volt(8)={:.8f}V
-    3V3_SYS_V volt(9)={:.8f}V
-    1V8_SYS_V volt(10)={:.8f}V
-    DDR_VDD2_V volt(11)={:.8f}V
-    DDR_VDDQ_V volt(12)={:.8f}V
-    1V1_SYS_V volt(13)={:.8f}V
-    0V8_SW_V volt(14)={:.8f}V
-    VDD_CORE_V volt(15)={:.8f}V
-    3V3_DAC_V volt(20)={:.8f}V
-    3V3_ADC_V volt(21)={:.8f}V
-    0V8_AON_V volt(19)={:.8f}V
-    HDMI_V volt(23)={:.8f}V
-    EXT5V_V volt(24)={:.8f}V
-    BATT_V volt(25)={:.8f}V
-    """.format(
-        random.uniform(0.05, 0.1), random.uniform(0.05, 0.1), random.uniform(0.1, 0.15), random.uniform(0.005, 0.01),
-        random.uniform(0.0, 0.001), random.uniform(0.18, 0.2), random.uniform(0.3, 0.35), random.uniform(1.0, 1.1),
-        random.uniform(0.0, 0.001), random.uniform(0.0, 0.001), random.uniform(0.005, 0.01), random.uniform(0.01, 0.02),
-        random.uniform(3.7, 3.8), random.uniform(3.3, 3.4), random.uniform(1.8, 1.9), random.uniform(1.1, 1.2),
-        random.uniform(0.6, 0.7), random.uniform(1.1, 1.2), random.uniform(0.8, 0.9), random.uniform(0.7, 0.8),
-        random.uniform(3.3, 3.4), random.uniform(3.3, 3.4), random.uniform(0.7, 0.8), random.uniform(5.2, 5.3),
-        random.uniform(5.1, 5.2), 0.0
-    )
-    return simulated_output.splitlines()
-
-def read_adc():
-    global using_simulation
-    try:
-        result = subprocess.run(['vcgencmd', 'pmic_read_adc'],
-                                capture_output=True, text=True, check=True)
-        return result.stdout.splitlines()
-    except (FileNotFoundError, subprocess.CalledProcessError, PermissionError):
-        if not using_simulation:
-            print("vcgencmd not available or cannot be executed, using simulated ADC output.")
-            using_simulation = True
-        return simulate_adc_output()
-
-def parse_currents(lines):
-    currents = []
-    for line in lines:
-        if 'current' in line:
-            value = line.split('=')[-1].strip().replace('A', '')
-            currents.append(float(value))
-    return currents
-
-def parse_voltage(lines):
-    tensions = []
-    for line in lines:
-        if 'volt' in line:
-            value = line.split('=')[-1].strip().replace('V', '')
-            tensions.append(float(value))
-    return tensions
-
-def measure_power(seconds):
-    global using_simulation
-    power_readings = []
-    for _ in range(seconds):
-        if not using_simulation:
-            time.sleep(1)
-        lines = read_adc()
-        currents = parse_currents(lines)
-        voltages = parse_voltage(lines)
-
-        power = sum(v * i for v, i in zip(voltages, currents))
-        power_readings.append(power)
-        print(f"Power measurement: {power:.3f} W")
-    return power_readings
-
-def calculate_statistics(readings):
-    if not readings:
-        return {}
-    return {
-        'min': min(readings),
-        'max': max(readings),
-        'avg': statistics.mean(readings),
-        'std_dev': statistics.stdev(readings) if len(readings) > 1 else 0
-    }
-
-# Global variables to control continuous operations
-transcription_running = False
-synthesis_running = False
-llm_running = False
-
-def transcribe(wav_file):
-    """Run transcription in a separate thread"""
-    global transcription_running
-    try:
-        from core.transcriber import Transcriber
-        transcriber = Transcriber()
-
-        print("Starting transcription...")
-        # Set the flag to True once transcriber is initialized
-        transcription_running = True
-
-        try:
-            result = transcriber.transcribe_from_file(wav_file)
-        except Exception as e:
-            print(f"Transcription error: {e}")
-        transcription_running = False
-    except Exception as e:
-        print(f"Failed to initialize transcriber: {e}")
-        transcription_running = False  # Make sure flag is False if initialization fails
-
-def synthesize(text):
-    """Run synthesis in a separate thread"""
-    global synthesis_running
-    try:
-        from core.synthesizer import Synthesizer
-        from core.config import Config
-        synthesizer = Synthesizer(Config.SYNTHESIS.PIPER_MODEL_PATH)
-
-        print("Starting synthesis...")
-        try:
-            temp_file = f"/tmp/power_synthesis.wav"
-            synthesis_running = True
-            result = synthesizer.save_output(text, temp_file)
-            if os.path.exists(temp_file):
-                os.remove(temp_file)
-        except Exception as e:
-            print(f"Synthesis error: {e}")
-        synthesis_running = False
-    except Exception as e:
-        synthesis_running = False
-        print(f"Failed to initialize synthesizer: {e}")
-
-def continuous_llm(prompt):
-    """Run continuous LLM inference in a separate thread"""
-    global llm_running
-    try:
-        import ollama
-        from core.config import Config
-        model_name = Config.LLM.MODEL
-
-        print("Starting continuous LLM inference...")
-        while llm_running:
-            try:
-                response = ollama.chat(model=model_name, messages=[
-                    {"role": "user", "content": prompt}
-                ])
-                time.sleep(0.5)  # Small delay between inferences
-            except Exception as e:
-                print(f"LLM error: {e}")
-                time.sleep(2)
-    except Exception as e:
-        print(f"Failed to initialize LLM: {e}")
-
-def main(save_report):
-    global transcription_running, synthesis_running, llm_running
+def main():
+    """Main function to run power measurements and generate reports."""
+    args = parse_arguments()
     report = {}
+    disabled_components = []
 
-# Task 4: LLM power measurement
-    print("\nMeasuring LLM power consumption...")
+    # Check which components to skip
+    if args.no_llm:
+        disabled_components.append("llm")
+    if args.no_transcription:
+        disabled_components.append("transcription")
+    if args.no_synthesis:
+        disabled_components.append("synthesis")
+    if args.no_idle:
+        disabled_components.append("idle")
 
-    # Run warmup LLM
-    try:
-        import ollama
-        from core.config import Config
-        model_name = Config.LLM.MODEL
-        print("Running LLM warmup...")
-        response = ollama.chat(model=model_name, messages=[
-            {"role": "user", "content": "What's after 1? No explanation just answer"}
-        ])
-        print("LLM warmup completed")
-    except Exception as e:
-        print(f"LLM warmup failed: {e}")
+    # Measure LLM power consumption
+    if not args.no_llm:
+        llm_readings = measure_llm_power()
+        report['llm'] = calculate_statistics(llm_readings)
 
-    # Start continuous LLM inference
-    llm_prompt = "Generate the longest story you can"
-    llm_running = True
-    llm_thread = threading.Thread(target=continuous_llm, args=(llm_prompt,))
-    llm_thread.start()
+    # Measure idle power consumption
+    if not args.no_idle:
+        idle_readings = measure_idle_power()
+        report['idle'] = calculate_statistics(idle_readings)
 
-    time.sleep(10)  # Wait 10 seconds after starting
-    llm_readings = measure_power(20)
+    # Measure transcription power consumption
+    if not args.no_transcription:
+        transcription_readings = measure_transcription_power()
+        report['transcription'] = calculate_statistics(transcription_readings)
 
-    # Stop LLM
-    subprocess.run(['sudo', 'pkill', '-f', 'ollama runner'], check=False)
-    llm_running = False
-    llm_thread.join(timeout=5)
+    # Measure synthesis power consumption
+    if not args.no_synthesis:
+        synthesis_readings = measure_synthesis_power()
+        report['synthesis'] = calculate_statistics(synthesis_readings)
 
-    report['llm'] = calculate_statistics(llm_readings)
+    # Generate and print report
+    report_text = generate_report_string(report, disabled_components)
+    print(report_text)
 
-    # Task 1: Idle power measurement
-    print("Measuring idle power consumption...")
-    time.sleep(3)
-    idle_readings = measure_power(20)
-    report['idle'] = calculate_statistics(idle_readings)
-
-    # Task 2: Transcription power measurement
-    print("\nMeasuring transcription power consumption...")
-
-    # Run warmup transcription
-    try:
-        from core.transcriber import get_stats as get_trans_stats
-        print("Running transcription warmup...")
-        warmup_file = "wav_performance_tests/dry_run.wav"
-        if os.path.exists(warmup_file):
-            result = get_trans_stats(warmup_file)
-            print("Transcription warmup completed")
-        else:
-            print("Warmup file not found, skipping warmup")
-    except Exception as e:
-        print(f"Transcription warmup failed: {e}")
-
-    # Start continuous transcription
-    wav_file = "power_measurement_assets/long.wav"
-    if not os.path.exists(wav_file):
-        print(f"Warning: {wav_file} not found, using fallback")
-        wav_file = "wav_performance_tests/dry_run.wav"
-        if not os.path.exists(wav_file):
-            print("No audio files found, using simulation for transcription")
-            time.sleep(3)
-            transcription_readings = measure_power(20)
-        else:
-            transcription_readings = []
-    else:
-        transcription_readings = []
-
-    if os.path.exists(wav_file) and len(transcription_readings) == 0:
-        while len(transcription_readings) < 20:
-            # Reset flag before starting thread
-            transcription_running = False
-
-            # Start transcription in background thread
-            transcription_thread = threading.Thread(target=transcribe, args=(wav_file,))
-            transcription_thread.start()
-
-            # Wait until transcription is actually running
-            wait_start = time.time()
-            while not transcription_running:
-                time.sleep(0.1)
-                if time.time() - wait_start > 10:  # Timeout after 10 seconds
-                    print("Timeout waiting for transcription to start")
-                    break
-
-            if transcription_running:
-                time.sleep(3)  # Wait 3 seconds after starting
-                readings = measure_power(5)
-
-                # Stop transcription
-                transcription_running = False
-                transcription_thread.join(timeout=10)
-                transcription_readings.extend(readings)
-            else:
-                # If transcription didn't start, break out of the loop
-                break
-
-    report['transcription'] = calculate_statistics(transcription_readings[:20])
-
-    # Task 3: Synthesis power measurement
-    print("\nMeasuring synthesis power consumption...")
-
-    # Run warmup synthesis
-    try:
-        from core.synthesizer import get_stats as get_synth_stats
-        print("Running synthesis warmup...")
-        result = get_synth_stats("This is a warmup", "/tmp/warmup_power.wav")
-        if os.path.exists("/tmp/warmup_power.wav"):
-            os.remove("/tmp/warmup_power.wav")
-        print("Synthesis warmup completed")
-    except Exception as e:
-        print(f"Synthesis warmup failed: {e}")
-
-    # Read synthesis text
-    synthesis_text_file = "power_measurement_assets/textpower.txt"
-    try:
-        with open(synthesis_text_file, 'r') as f:
-            synthesis_text = f.read()
-    except FileNotFoundError:
-        print(f"Warning: {synthesis_text_file} not found, using default text")
-        synthesis_text = "This is a test text for speech synthesis power measurement. The quality of a speech synthesizer is judged by its similarity to the human voice and by its ability to be understood clearly."
-
-    # Start continuous synthesis
-    synthesis_thread = threading.Thread(target=synthesize, args=(synthesis_text,))
-    synthesis_thread.start()
-
-    time.sleep(3)  # Wait 3 seconds after starting
-    synthesis_readings = measure_power(20)
-
-    # Stop synthesis
-    synthesis_thread.join(timeout=5)
-
-    report['synthesis'] = calculate_statistics(synthesis_readings)
-
-    # Report generation
-    print("\nPower Consumption Report:")
-    for component, stats in report.items():
-        print(f"{component.capitalize()} - Min: {stats['min']:.3f} W, Max: {stats['max']:.3f} W, Avg: {stats['avg']:.3f} W, Std Dev: {stats['std_dev']:.3f} W")
-
-    if save_report is None:
-        save_report = input("Do you want to save the report? (Y/n): ").strip().lower() in ['y', 'yes', '']
-
-    if save_report:
-        with open("power_report.txt", 'w') as f:
-            f.write("Power Consumption Report\n")
-            f.write("========================\n\n")
-            for component, stats in report.items():
-                f.write(f"{component.capitalize()}:\n")
-                f.write(f"  Min: {stats['min']:.3f} W\n")
-                f.write(f"  Max: {stats['max']:.3f} W\n")
-                f.write(f"  Avg: {stats['avg']:.3f} W\n")
-                f.write(f"  Std Dev: {stats['std_dev']:.3f} W\n\n")
-        print("Report saved to power_report.txt")
+    # Ask user if they want to save the report if --save wasn't specified
+    if not args.save and report:
+        user_input = input("\nDo you want to save these results? [Y/n]: ").strip().lower()
+        if user_input == '' or user_input == 'y':
+            saved_path = save_report(report)
+            print(f"Results saved to: {saved_path}")
+    elif args.save and report:
+        saved_path = save_report(report)
+        print(f"Results saved to: {saved_path}")
 
 if __name__ == '__main__':
-    save_option = None
-    if len(sys.argv) >= 2:
-        save_option = sys.argv[1].lower() in ['--save', '-s']
-    main(save_option)
+    main()
