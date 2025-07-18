@@ -141,7 +141,9 @@ def continuous_synthesis(text):
         while synthesis_running:
             try:
                 temp_file = f"/tmp/power_synthesis_{counter}.wav"
+                print("@@@@@@@Start@@@@@")
                 result = synthesizer.save_output(text, temp_file)
+                print("@@@@@@@End@@@@@@@")
                 # Clean up the file to save space
                 if os.path.exists(temp_file):
                     os.remove(temp_file)
