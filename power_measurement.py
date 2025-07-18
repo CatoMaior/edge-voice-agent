@@ -108,14 +108,14 @@ transcription_running = False
 synthesis_running = False
 llm_running = False
 
-def continuous_transcription(wav_file):
-    """Run continuous transcription in a separate thread"""
+def transcribe(wav_file):
+    """Run transcription in a separate thread"""
     global transcription_running
     try:
         from core.transcriber import Transcriber
         transcriber = Transcriber()
 
-        print("Starting continuous transcription...")
+        print("Starting transcription...")
         # Set the flag to True once transcriber is initialized
         transcription_running = True
 
@@ -222,7 +222,7 @@ def main(save_report):
             transcription_running = False
 
             # Start transcription in background thread
-            transcription_thread = threading.Thread(target=continuous_transcription, args=(wav_file,))
+            transcription_thread = threading.Thread(target=transcribe, args=(wav_file,))
             transcription_thread.start()
 
             # Wait until transcription is actually running
