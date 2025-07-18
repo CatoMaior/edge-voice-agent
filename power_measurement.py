@@ -174,6 +174,38 @@ def main(save_report):
     global transcription_running, synthesis_running, llm_running
     report = {}
 
+# Task 4: LLM power measurement
+    print("\nMeasuring LLM power consumption...")
+
+    # Run warmup LLM
+    try:
+        import ollama
+        from core.config import Config
+        model_name = Config.LLM.MODEL
+        print("Running LLM warmup...")
+        response = ollama.chat(model=model_name, messages=[
+            {"role": "user", "content": "What's after 1? No explanation just answer"}
+        ])
+        print("LLM warmup completed")
+    except Exception as e:
+        print(f"LLM warmup failed: {e}")
+
+    # Start continuous LLM inference
+    llm_prompt = "Generate the longest story you can"
+    llm_running = True
+    llm_thread = threading.Thread(target=continuous_llm, args=(llm_prompt,))
+    llm_thread.start()
+
+    time.sleep(10)  # Wait 10 seconds after starting
+    llm_readings = measure_power(20)
+
+    # Stop LLM
+    subprocess.run(['sudo', 'pkill', '-f', 'ollama runner'], check=False)
+    llm_running = False
+    llm_thread.join(timeout=5)
+
+    report['llm'] = calculate_statistics(llm_readings)
+
     # Task 1: Idle power measurement
     print("Measuring idle power consumption...")
     time.sleep(3)
@@ -275,38 +307,6 @@ def main(save_report):
     synthesis_thread.join(timeout=5)
 
     report['synthesis'] = calculate_statistics(synthesis_readings)
-
-    # Task 4: LLM power measurement
-    print("\nMeasuring LLM power consumption...")
-
-    # Run warmup LLM
-    try:
-        import ollama
-        from core.config import Config
-        model_name = Config.LLM.MODEL
-        print("Running LLM warmup...")
-        response = ollama.chat(model=model_name, messages=[
-            {"role": "user", "content": "What's after 1? No explanation just answer"}
-        ])
-        print("LLM warmup completed")
-    except Exception as e:
-        print(f"LLM warmup failed: {e}")
-
-    # Start continuous LLM inference
-    llm_prompt = "Generate the longest story you can"
-    llm_running = True
-    llm_thread = threading.Thread(target=continuous_llm, args=(llm_prompt,))
-    llm_thread.start()
-
-    time.sleep(10)  # Wait 10 seconds after starting
-    llm_readings = measure_power(20)
-
-    # Stop LLM
-    subprocess.run(['sudo', 'pkill', '-f', 'ollama runner'], check=False)
-    llm_running = False
-    llm_thread.join(timeout=5)
-
-    report['llm'] = calculate_statistics(llm_readings)
 
     # Report generation
     print("\nPower Consumption Report:")
