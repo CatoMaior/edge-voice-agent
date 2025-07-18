@@ -84,6 +84,7 @@ def measure_power(seconds):
         if not using_simulation:
             time.sleep(1)
         lines = read_adc()
+        print("Measurement taken")
         currents = parse_currents(lines)
         voltages = parse_voltage(lines)
 
