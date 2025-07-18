@@ -242,11 +242,9 @@ def main(save_report):
 
                 # Discard last 2 measurements as requested
                 if len(readings) > 2:
-                    transcription_readings.extend(readings[:-2])
+                    transcription_readings.extend(readings[:5])
                 else:
                     transcription_readings.extend(readings)
-                print("#########")
-                print(transcription_readings)
             else:
                 # If transcription didn't start, break out of the loop
                 break
