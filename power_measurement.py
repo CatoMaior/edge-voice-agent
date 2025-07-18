@@ -119,12 +119,11 @@ def transcribe(wav_file):
         # Set the flag to True once transcriber is initialized
         transcription_running = True
 
-        while transcription_running:
-            try:
-                result = transcriber.transcribe_from_file(wav_file)
-            except Exception as e:
-                print(f"Transcription error: {e}")
-            transcription_running = False
+        try:
+            result = transcriber.transcribe_from_file(wav_file)
+        except Exception as e:
+            print(f"Transcription error: {e}")
+        transcription_running = False
     except Exception as e:
         print(f"Failed to initialize transcriber: {e}")
         transcription_running = False  # Make sure flag is False if initialization fails
