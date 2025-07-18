@@ -234,17 +234,12 @@ def main(save_report):
 
             if transcription_running:
                 time.sleep(3)  # Wait 3 seconds after starting
-                readings = measure_power(min(20, 20 - len(transcription_readings)))
+                readings = measure_power(5)
 
                 # Stop transcription
                 transcription_running = False
-                transcription_thread.join(timeout=5)
-
-                # Discard last 2 measurements as requested
-                if len(readings) > 2:
-                    transcription_readings.extend(readings[:5])
-                else:
-                    transcription_readings.extend(readings)
+                transcription_thread.join(timeout=10)
+                transcription_readings.extend(readings)
             else:
                 # If transcription didn't start, break out of the loop
                 break
