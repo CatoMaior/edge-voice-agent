@@ -116,15 +116,18 @@ def continuous_transcription(wav_file):
         transcriber = Transcriber()
 
         print("Starting continuous transcription...")
+        # Set the flag to True once transcriber is initialized
+        transcription_running = True
+
         while transcription_running:
             try:
                 result = transcriber.transcribe_from_file(wav_file)
-                time.sleep(0.1)  # Small delay between transcriptions
             except Exception as e:
                 print(f"Transcription error: {e}")
-                time.sleep(1)
+            transcription_running = False
     except Exception as e:
         print(f"Failed to initialize transcriber: {e}")
+        transcription_running = False  # Make sure flag is False if initialization fails
 
 def continuous_synthesis(text):
     """Run continuous synthesis in a separate thread"""
@@ -215,23 +218,37 @@ def main(save_report):
 
     if os.path.exists(wav_file) and len(transcription_readings) == 0:
         while len(transcription_readings) < 20:
+            # Reset flag before starting thread
+            transcription_running = False
+
             # Start transcription in background thread
-            transcription_running = True
             transcription_thread = threading.Thread(target=continuous_transcription, args=(wav_file,))
             transcription_thread.start()
 
-            time.sleep(3)  # Wait 3 seconds after starting
-            readings = measure_power(min(20, 20 - len(transcription_readings)))
+            # Wait until transcription is actually running
+            wait_start = time.time()
+            while not transcription_running:
+                time.sleep(0.1)
+                if time.time() - wait_start > 10:  # Timeout after 10 seconds
+                    print("Timeout waiting for transcription to start")
+                    break
 
-            # Stop transcription
-            transcription_running = False
-            transcription_thread.join(timeout=5)
+            if transcription_running:
+                time.sleep(3)  # Wait 3 seconds after starting
+                readings = measure_power(min(20, 20 - len(transcription_readings)))
 
-            # Discard last 2 measurements as requested
-            if len(readings) > 2:
-                transcription_readings.extend(readings[:-2])
+                # Stop transcription
+                transcription_running = False
+                transcription_thread.join(timeout=5)
+
+                # Discard last 2 measurements as requested
+                if len(readings) > 2:
+                    transcription_readings.extend(readings[:-2])
+                else:
+                    transcription_readings.extend(readings)
             else:
-                transcription_readings.extend(readings)
+                # If transcription didn't start, break out of the loop
+                break
 
     report['transcription'] = calculate_statistics(transcription_readings[:20])
     print(f"Transcription power readings (sample): {transcription_readings[:5]}...")
