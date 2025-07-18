@@ -10,7 +10,6 @@ import signal
 import psutil
 
 from .utils import measure_power
-from .adc_reader import using_simulation
 from .constants import (
     WARMUP_WAIT_TIME, MEASUREMENT_WAIT_TIME, MEASUREMENT_DURATION,
     LLM_WARMUP_PROMPT, LLM_MEASUREMENT_PROMPT,
@@ -22,19 +21,6 @@ from .constants import (
 transcription_running = False
 synthesis_running = False
 llm_running = False
-
-# Global flag for simulation mode - set once at import time
-is_simulation = using_simulation()
-
-def wait_if_real_hardware(duration):
-    """
-    Wait for the specified duration only if not in simulation mode.
-
-    Args:
-        duration (float): Time to wait in seconds
-    """
-    if not is_simulation:
-        time.sleep(duration)
 
 def transcribe(wav_file):
     """
@@ -122,7 +108,7 @@ def measure_idle_power():
         list: Power readings in watts
     """
     print("Measuring idle power consumption...")
-    wait_if_real_hardware(WARMUP_WAIT_TIME)
+    time.sleep(WARMUP_WAIT_TIME)
     return measure_power(MEASUREMENT_DURATION)
 
 def measure_llm_power():
@@ -157,7 +143,7 @@ def measure_llm_power():
     llm_thread.daemon = True  # Mark as daemon so it exits when main thread exits
     llm_thread.start()
 
-    wait_if_real_hardware(MEASUREMENT_WAIT_TIME)
+    time.sleep(MEASUREMENT_WAIT_TIME)
     llm_readings = measure_power(MEASUREMENT_DURATION)
 
     # Stop LLM gracefully
@@ -211,7 +197,7 @@ def measure_transcription_power():
         wav_file = TRANSCRIPTION_FALLBACK_FILE
         if not os.path.exists(wav_file):
             print("No audio files found, using simulation for transcription")
-            wait_if_real_hardware(WARMUP_WAIT_TIME)
+            time.sleep(WARMUP_WAIT_TIME)
             return measure_power(MEASUREMENT_DURATION)
 
     transcription_readings = []
@@ -233,7 +219,7 @@ def measure_transcription_power():
                 break
 
         if transcription_running:
-            wait_if_real_hardware(WARMUP_WAIT_TIME)
+            time.sleep(WARMUP_WAIT_TIME)
             readings = measure_power(5)
 
             # Stop transcription
@@ -280,7 +266,7 @@ def measure_synthesis_power():
     synthesis_thread.daemon = True
     synthesis_thread.start()
 
-    wait_if_real_hardware(WARMUP_WAIT_TIME)
+    time.sleep(WARMUP_WAIT_TIME)
     synthesis_readings = measure_power(MEASUREMENT_DURATION)
 
     # Stop synthesis
