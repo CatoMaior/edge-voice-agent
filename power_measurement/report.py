@@ -4,7 +4,8 @@ Functions for generating and saving power measurement reports.
 
 import os
 import datetime
-from .constants import REPORT_FILE, PRECISION_MAP
+import platform
+from .constants import PRECISION_MAP
 
 def format_metric(component_name, stats):
     """
@@ -61,7 +62,6 @@ def generate_report_string(report_data, disabled_components=None):
 def print_report_summary(report_data):
     """
     Print a summary of the power consumption report to the console.
-    This is kept for backward compatibility but not used in the new flow.
 
     Args:
         report_data (dict): Component power statistics
@@ -83,16 +83,21 @@ def save_report(report_data, filename=None):
         str: Path to the saved file
     """
     try:
-        # Create logs directory if it doesn't exist
-        logs_dir = "power_logs"
+        # Get hostname
+        hostname = platform.node().lower()
+
+        # Create logs directory structure similar to performance logs
+        logs_base_dir = "power_logs"
+        logs_dir = os.path.join(logs_base_dir, hostname)
         os.makedirs(logs_dir, exist_ok=True)
 
-        # Generate filename based on current datetime if not provided
+        # Generate timestamp-based filename
+        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
         if not filename:
-            timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-            filename = os.path.join(logs_dir, f"power_report_{timestamp}.txt")
+            filename = os.path.join(logs_dir, f"results_{timestamp}.txt")
         else:
-            if os.path.dirname(filename) == '':  # If no directory was specified
+            # If a filename is provided but no directory, put it in the proper directory
+            if os.path.dirname(filename) == '':
                 filename = os.path.join(logs_dir, filename)
 
         # Generate report content
@@ -105,9 +110,14 @@ def save_report(report_data, filename=None):
         # Create a symlink to the latest report
         latest_link = os.path.join(logs_dir, "latest")
         if os.path.exists(latest_link):
-            os.unlink(latest_link)
+            if os.path.islink(latest_link):
+                os.unlink(latest_link)
+            else:
+                os.remove(latest_link)  # In case it's a regular file
+
         os.symlink(os.path.abspath(filename), latest_link)
 
+        print(f"Report saved in {logs_dir} directory")
         return filename
     except Exception as e:
         print(f"Error saving report: {e}")
