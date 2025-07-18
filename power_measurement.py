@@ -184,7 +184,7 @@ def main(save_report):
     time.sleep(3)
     idle_readings = measure_power(20)
     report['idle'] = calculate_statistics(idle_readings)
-    print(f"Idle power readings (sample): {idle_readings[:5]}...")
+    print(f"Idle power readings: {idle_readings}")
 
     # Task 2: Transcription power measurement
     print("\nMeasuring transcription power consumption...")
@@ -251,7 +251,7 @@ def main(save_report):
                 break
 
     report['transcription'] = calculate_statistics(transcription_readings[:20])
-    print(f"Transcription power readings (sample): {transcription_readings[:5]}...")
+    print(f"Transcription power readings: {transcription_readings}")
 
     # Task 3: Synthesis power measurement
     print("\nMeasuring synthesis power consumption...")
@@ -289,7 +289,7 @@ def main(save_report):
     synthesis_thread.join(timeout=5)
 
     report['synthesis'] = calculate_statistics(synthesis_readings)
-    print(f"Synthesis power readings (sample): {synthesis_readings[:5]}...")
+    print(f"Synthesis power readings: {synthesis_readings}")
 
     # Task 4: LLM power measurement
     print("\nMeasuring LLM power consumption...")
@@ -321,7 +321,7 @@ def main(save_report):
     llm_thread.join(timeout=5)
 
     report['llm'] = calculate_statistics(llm_readings)
-    print(f"LLM power readings (sample): {llm_readings[:5]}...")
+    print(f"LLM power readings: {llm_readings}")
 
     # Report generation
     print("\nPower Consumption Report:")
