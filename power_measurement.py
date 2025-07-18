@@ -302,6 +302,7 @@ def main(save_report):
     llm_readings = measure_power(20)
 
     # Stop LLM
+    subprocess.run(['sudo', 'pkill', '-f', 'ollama runner'], check=False)
     llm_running = False
     llm_thread.join(timeout=5)
 
