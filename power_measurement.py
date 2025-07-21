@@ -24,17 +24,12 @@ Options:
 import os
 import sys
 
-# Try to perform dependency check
-try:
-    # Use the dependency checker from core directory
-    from core.check_dependencies import check_dependencies
-    check_dependencies()
-except ImportError as e:
-    # If we can't import the dependency checker itself, show a friendly message
-    print("\nError: Missing required packages. Please install them or activate the correct virtual environment.")
-    print(f"Could not import dependency checker: {e}")
-    print("\nYou might need to run: pip install -r requirements.txt")
-    sys.exit(1)
+# Add the project root directory to the path to ensure we can import utils
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+# Check dependencies before any other imports
+from utils.dependency_check import ensure_dependencies
+ensure_dependencies()
 
 # Now proceed with other imports
 import argparse
