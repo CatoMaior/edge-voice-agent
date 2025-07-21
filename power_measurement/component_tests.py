@@ -74,9 +74,9 @@ def synthesize(text):
         synthesis_running = False
         print(f"Failed to initialize synthesizer: {e}")
 
-def continuous_llm(prompt):
+def run_llm(prompt):
     """
-    Run continuous LLM inference in a separate thread.
+    Run LLM inference in a separate thread.
 
     Args:
         prompt (str): Prompt for LLM inference
@@ -87,7 +87,7 @@ def continuous_llm(prompt):
         from core.config import Config
         model_name = Config.LLM.MODEL
 
-        print("Starting continuous LLM inference...")
+        print("Starting LLM inference...")
         while llm_running:
             try:
                 response = ollama.chat(model=model_name, messages=[
@@ -137,9 +137,9 @@ def measure_llm_power():
         print(f"LLM warmup failed: {e}")
         return []
 
-    # Start continuous LLM inference
+    # Start LLM inference
     llm_running = True
-    llm_thread = threading.Thread(target=continuous_llm, args=(LLM_MEASUREMENT_PROMPT,))
+    llm_thread = threading.Thread(target=run_llm, args=(LLM_MEASUREMENT_PROMPT,))
     llm_thread.daemon = True  # Mark as daemon so it exits when main thread exits
     llm_thread.start()
 
@@ -190,7 +190,7 @@ def measure_transcription_power():
     except Exception as e:
         print(f"Transcription warmup failed: {e}")
 
-    # Start continuous transcription
+    # Start transcription
     wav_file = TRANSCRIPTION_MEASUREMENT_FILE
     if not os.path.exists(wav_file):
         print(f"Warning: {wav_file} not found, using fallback")
@@ -261,7 +261,7 @@ def measure_synthesis_power():
         print(f"Warning: {SYNTHESIS_TEXT_FILE} not found, using default text")
         synthesis_text = SYNTHESIS_DEFAULT_TEXT
 
-    # Start continuous synthesis
+    # Start synthesis
     synthesis_thread = threading.Thread(target=synthesize, args=(synthesis_text,))
     synthesis_thread.daemon = True
     synthesis_thread.start()
