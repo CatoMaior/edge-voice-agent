@@ -1,3 +1,20 @@
+# First do minimal imports for dependency checking
+import os
+import sys
+
+# Try to perform dependency check
+try:
+    # Use the dependency checker from core directory
+    from core.check_dependencies import check_dependencies
+    check_dependencies()
+except ImportError as e:
+    # If we can't import the dependency checker itself, show a friendly message
+    print("\nError: Missing required packages. Please install them or activate the correct virtual environment.")
+    print(f"Could not import dependency checker: {e}")
+    print("\nYou might need to run: pip install -r requirements.txt")
+    sys.exit(1)
+
+# Now proceed with other imports
 import argparse
 from performance_tests.run import run_performance_tests
 from performance_tests.utils import save_results

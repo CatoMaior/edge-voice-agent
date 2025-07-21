@@ -1,4 +1,20 @@
+# First do minimal imports for dependency checking
 import os
+import sys
+
+# Try to perform dependency check
+try:
+    # Use the dependency checker from core directory
+    from core.check_dependencies import check_dependencies
+    check_dependencies()
+except ImportError as e:
+    # If we can't import the dependency checker itself, show a friendly message
+    print("\nError: Missing required packages. Please install them or activate the correct virtual environment.")
+    print(f"Could not import dependency checker: {e}")
+    print("\nYou might need to run: pip install -r requirements.txt")
+    sys.exit(1)
+
+# Now proceed with other imports
 import json
 import time
 import re
@@ -8,7 +24,6 @@ from tqdm import tqdm
 import ollama
 from core.config import LLMConfig
 import argparse
-import sys
 
 # Define constants
 MMLU_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "benchmarks/mmlu")
@@ -251,26 +266,26 @@ def get_user_input():
 def parse_args():
     """Parse command line arguments for the MMLU benchmark"""
     parser = argparse.ArgumentParser(description="MMLU Benchmark for Large Language Models")
-    
+
     # Run all tests from all categories with a single option
     parser.add_argument('-r', '--run-all', action='store_true',
                       help='Run all tests for all categories non-interactively')
-    
+
     # Subject selection options (mutually exclusive)
     subject_group = parser.add_mutually_exclusive_group()
-    subject_group.add_argument('-a', '--all-subjects', action='store_true', 
+    subject_group.add_argument('-a', '--all-subjects', action='store_true',
                               help='Run benchmark on all available subjects')
-    subject_group.add_argument('-s', '--subject', type=str, 
+    subject_group.add_argument('-s', '--subject', type=str,
                               help='Specific subject to test (name or index)')
-    
+
     # Number of examples
     parser.add_argument('-e', '--examples', type=int, default=20,
                        help='Number of examples per subject (0 for all examples)')
-    
+
     # Non-interactive mode flag
     parser.add_argument('-y', '--non-interactive', action='store_true',
                        help='Run in non-interactive mode (requires -a or -s)')
-    
+
     return parser.parse_args()
 
 def validate_subject(subject_arg):
@@ -278,17 +293,17 @@ def validate_subject(subject_arg):
     # Get available subjects
     all_subjects = get_available_subjects()
     test_subjects = [s for s in all_subjects if s not in ['all', 'auxiliary_train']]
-    
+
     # If it's a number (as string), convert to subject name
     if subject_arg.isdigit():
         idx = int(subject_arg)
         if 1 <= idx <= len(test_subjects):
             return test_subjects[idx-1]
-    
+
     # Check if it's a valid subject name
     if subject_arg in test_subjects:
         return subject_arg
-        
+
     # Invalid subject, print help and exit
     print(f"Error: '{subject_arg}' is not a valid subject.")
     print("\nAvailable subjects:")
@@ -341,7 +356,7 @@ def run_benchmark(options):
             # Display progress for multiple subjects
             if len(subjects) > 1:
                 print(f"\nRunning category {i}/{len(subjects)}: {subject}")
-            
+
             subject_result = evaluate_subject(
                 subject,
                 model_name,
@@ -394,12 +409,12 @@ if __name__ == "__main__":
 
     # Parse command line arguments
     args = parse_args()
-    
+
     # Simple option to run all tests
     if args.run_all:
         model_name = LLMConfig.MODEL
         print(f"\nRunning all tests for all categories with model: {model_name}")
-        
+
         options = {
             "model_name": model_name,
             "subject": "all",
@@ -409,19 +424,19 @@ if __name__ == "__main__":
     # Determine if we should use command line arguments or interactive mode
     elif args.non_interactive and (args.all_subjects or args.subject):
         model_name = LLMConfig.MODEL
-        
+
         # Determine subject
         if args.all_subjects:
             subject = "all"
         else:
             subject = validate_subject(args.subject)
-            
+
         # Display configuration
         print(f"\nRunning benchmark with:")
         print(f"- Model: {model_name}")
         print(f"- Subject: {subject}")
         print(f"- Examples per subject: {args.examples if args.examples > 0 else 'all'}")
-        
+
         # Run benchmark with command line options
         options = {
             "model_name": model_name,
@@ -434,7 +449,7 @@ if __name__ == "__main__":
         if args.non_interactive:
             print("Error: Non-interactive mode requires specifying a subject (-s) or all subjects (-a)")
             sys.exit(1)
-            
+
         # Interactive mode
         options = get_user_input()
         run_benchmark(options)

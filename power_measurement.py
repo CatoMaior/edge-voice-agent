@@ -20,7 +20,23 @@ Options:
     -h, --help         Show this help message and exit
 """
 
+# First do minimal imports for dependency checking
+import os
 import sys
+
+# Try to perform dependency check
+try:
+    # Use the dependency checker from core directory
+    from core.check_dependencies import check_dependencies
+    check_dependencies()
+except ImportError as e:
+    # If we can't import the dependency checker itself, show a friendly message
+    print("\nError: Missing required packages. Please install them or activate the correct virtual environment.")
+    print(f"Could not import dependency checker: {e}")
+    print("\nYou might need to run: pip install -r requirements.txt")
+    sys.exit(1)
+
+# Now proceed with other imports
 import argparse
 from power_measurement.utils import calculate_statistics
 from power_measurement.component_tests import (
@@ -57,7 +73,7 @@ def main():
     if args.no_idle:
         disabled_components.append("idle")
 
-	# Measure idle power consumption
+    # Measure idle power consumption
     if not args.no_idle:
         idle_readings = measure_idle_power()
         report['idle'] = calculate_statistics(idle_readings)
