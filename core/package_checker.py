@@ -209,7 +209,7 @@ def check_dependencies() -> None:
         print("\nMissing packages:")
         for module in missing_modules:
             print(f"  - {module}")
-        print("\nYou might need to run: pip install -r requirements.txt")
+        print("\nYou might need to run: ./setup.sh --run-parts=python-config")
         sys.exit(1)
 
     print("All dependencies are available.")
