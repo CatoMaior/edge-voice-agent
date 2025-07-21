@@ -57,15 +57,15 @@ def main():
     if args.no_idle:
         disabled_components.append("idle")
 
+	# Measure idle power consumption
+    if not args.no_idle:
+        idle_readings = measure_idle_power()
+        report['idle'] = calculate_statistics(idle_readings)
+
     # Measure LLM power consumption
     if not args.no_llm:
         llm_readings = measure_llm_power()
         report['llm'] = calculate_statistics(llm_readings)
-
-    # Measure idle power consumption
-    if not args.no_idle:
-        idle_readings = measure_idle_power()
-        report['idle'] = calculate_statistics(idle_readings)
 
     # Measure transcription power consumption
     if not args.no_transcription:
