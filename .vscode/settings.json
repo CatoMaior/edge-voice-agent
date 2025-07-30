@@ -1,0 +1,13 @@
+{
+    "python.analysis.exclude": [
+        "**/node_modules",
+        "**/__pycache__",
+        "**/build",
+        ".git",
+        "myenv/**",
+        "tests/cmake",
+        "tests/jax",
+        "tests/onnxruntime",
+        "tests/py**",
+    ]
+}

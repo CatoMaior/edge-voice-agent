@@ -8,7 +8,7 @@
             "module": "pipeline",
             "args": ["--use-case", "thermostat", "--mode", "audio", "--source", "microphone", "--output", "play"],
             "console": "integratedTerminal",
-            "justMyCode": true,
+            "justMyCode": false,
             "cwd": "${workspaceFolder}"
         },
 				{
@@ -27,7 +27,6 @@
 						"none"
 					],
 					"console": "integratedTerminal",
-					"justMyCode": true,
 					"cwd": "${workspaceFolder}"
 				},
         {
