@@ -1,3 +1,5 @@
+Result: Use py310. piper works on gpu but for short texts cpu is better. By analogy also moonshine (which does not work on gpu) runs on gpu. Main venv does not support piper on gpu, py310 in tests does.
+
 Python 3.11:
  1. Installed piper-tts
  2. Uninstalled onnxruntime
