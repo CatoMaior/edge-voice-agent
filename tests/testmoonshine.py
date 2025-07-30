@@ -1,10 +1,6 @@
 import os
 import time
-
-try:
-    import moonshine_onnx as moonshine
-except ImportError:
-    import moonshine
+import moonshine_onnx as moonshine
 
 script_dir = os.path.dirname(os.path.abspath(__file__))
 wav_path = os.path.join(script_dir, "moonshineinput.wav")
