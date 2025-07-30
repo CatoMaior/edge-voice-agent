@@ -5,6 +5,14 @@ __pycache__/
 ollama/
 wav_outputs/
 wav_performance_tests/
-tests/
-notes.txt
 logs/
+tests/py**
+tests/altpy310
+tests/cmake
+tests/jax
+tests/onnxruntime
+tests/tmp_cusparselt
+tests/cmake-3.28.0-linux-aarch64.sh
+tests/install_cusparselt.sh
+tests/libcusparse_lt-linux-sbsa-0.5.2.1-archive*
+tests/test.wav
