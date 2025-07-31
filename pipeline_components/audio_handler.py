@@ -33,7 +33,8 @@ class AudioHandler:
             return None
 
         try:
-            return np.memmap(wav_file_path, dtype=np.int16, mode="r")
+            wav = np.memmap(wav_file_path, dtype=np.int16, mode="r")
+            return wav.astype(np.float32) / 32768.0
         except Exception as e:
             self.logger.critical(f"Failed to read WAV file: {e}")
             return None
