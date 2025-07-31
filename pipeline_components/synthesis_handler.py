@@ -33,10 +33,11 @@ class SynthesisHandler:
             self.logger.error(f"Failed to play synthesized speech file: {e}")
             return False
 
-    def play_raw_output(self, text):
+    def play_raw_output(self, text, timing_tracker=None):
         """Synthesize speech and play it without saving."""
         try:
-            return self.synthesizer.play_raw_output(text)
+            # Timing tracker is passed to play_raw_output to allow atomic timing of synthesis
+            return self.synthesizer.play_raw_output(text, timing_tracker)
         except Exception as e:
             self.logger.error(f"Failed to play raw synthesized speech: {e}")
             return False
