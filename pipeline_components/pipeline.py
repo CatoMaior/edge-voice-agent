@@ -290,6 +290,8 @@ class Pipeline:
         else:
             # Audio input
             if "audio_source" in self.options:
+                self.use_audio = True
+                self.timing_tracker.set_audio_mode(True)
                 self.listen_from_wav = self.options["audio_source"]
                 self.logger.info(
                     f"Using {'WAV file' if self.listen_from_wav else 'microphone'} as audio source from command line")
