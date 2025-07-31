@@ -10,7 +10,7 @@ from typing import ClassVar, Dict
 @dataclass
 class LoggingConfig:
     """Logging configuration settings."""
-    LEVEL: str = "INFO"
+    LEVEL: str = "DEBUG"
     """Logging level. Possible values: "DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"."""
 
 
