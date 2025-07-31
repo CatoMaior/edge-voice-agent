@@ -15,15 +15,12 @@ class Synthesizer:
         self.model_path = model_path
         self.voice = None
         self.sample_rate = 16000  # Default sample rate
-        self._initialized = False
         self.memory_metrics = MemoryMetrics()
         self.timing_metrics = TimingMetrics()
         self.rtf_metrics = RTFMetrics()
 
-    def _initialize_if_needed(self):
-        """Initialize the PiperVoice model if it hasn't been initialized yet."""
-        if self._initialized:
-            return True
+    def _initialize(self):
+        """Initialize the PiperVoice model."""
 
         try:
             # Only import Piper when we need it
@@ -40,8 +37,6 @@ class Synthesizer:
             return False
 
     def save_output(self, text: str, filename: str):
-        if not self._initialize_if_needed():
-            return {"error": "Failed to initialize Piper", "output_file": filename}
 
         try:
             os.makedirs(os.path.dirname(filename), exist_ok=True)
@@ -79,10 +74,6 @@ class Synthesizer:
                 self.logger.error(f"Error playing audio: {e}")
 
     def play_raw_output(self, text: str, timing_tracker=None):
-        if not self._initialize_if_needed():
-            if hasattr(self, 'logger') and self.logger:
-                self.logger.error("Failed to initialize Piper")
-            return False
 
         try:
             if timing_tracker:
