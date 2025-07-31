@@ -104,7 +104,10 @@ class UIManager:
         """Get WAV file path from user."""
         # Get the default WAV file for the current use case
         default_absolute_path = self.use_case_manager.get_input_wav_path(self.current_use_case)
-
+        
+        # Get the transcription for the suggested file
+        suggested_transcription = self.use_case_manager.get_current_input_transcription(self.current_use_case)
+        
         # Convert to a relative path for display purposes
         cwd = os.path.abspath(os.getcwd())
         if default_absolute_path.startswith(cwd):
@@ -113,14 +116,19 @@ class UIManager:
         else:
             # If not under current directory, just use the filename
             display_path = os.path.basename(default_absolute_path)
-
+        
+        # Show the suggested input transcription if available
+        suggestion_info = ""
+        if suggested_transcription:
+            suggestion_info = f", containing: \"{suggested_transcription}\""
+        
         wav_file_path = input(
             f"\n==============================\n"
-            "WAV FILE INPUT\n"
-            "==============================\n"
-            f"Enter the relative path to the WAV file (default: {display_path}): "
+            f"WAV FILE INPUT\n"
+            f"==============================\n"
+            f"Enter the relative path to the WAV file (default: {display_path}{suggestion_info}): "
         ).strip()
-
+        
         # If user provided a path, use it; otherwise return the absolute path from use case manager
         if wav_file_path:
             # If the user provided a relative path, make it absolute

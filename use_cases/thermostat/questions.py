@@ -1,5 +1,7 @@
 """Smart thermostat specific questions for the thermostat use case."""
 
+import argparse
+
 questions = [
     "I feel cold. Can you make the room warmer?",
     "What's the current temperature in the living room?",
@@ -12,3 +14,16 @@ questions = [
     "I'll be working from home today. Keep the home office at a comfortable temperature.",
     "It's very humid today. Can you use the AC to dehumidify the air?"
 ]
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Retrieve a specific thermostat question by its index.")
+    parser.add_argument(
+        "-i", "--index", type=int, required=True,
+        help=f"The index of the question to retrieve (between 0 and {len(questions) - 1})."
+    )
+    args = parser.parse_args()
+
+    if 0 <= args.index < len(questions):
+        print(questions[args.index])
+    else:
+        print(f"Error: Index out of range. Please provide an index between 0 and {len(questions) - 1}.")

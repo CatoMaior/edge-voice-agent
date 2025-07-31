@@ -10,6 +10,7 @@ from .audio_handler import AudioHandler
 from .transcriber_handler import TranscriberHandler
 from .llm_handler import LLMHandler
 from .synthesis_handler import SynthesisHandler
+from utils.timing import ConversationTimingTracker
 
 
 class Pipeline:
@@ -40,6 +41,9 @@ class Pipeline:
         self.use_case = None
         self.conversation_history = []  # Store the conversation history
 
+        # Initialize timing tracker
+        self.timing_tracker = ConversationTimingTracker()
+
         # Track the input method used
         self.use_audio = None  # Will be True for audio, False for text
         self.listen_from_wav = None  # Will be True for WAV, False for microphone
@@ -53,6 +57,8 @@ class Pipeline:
             # First select the use case
             if "use_case" in self.options:
                 self.use_case = self.options["use_case"]
+                # Also update the current_use_case in the UIManager to ensure correct file paths are used
+                self.ui.current_use_case = self.use_case
                 self.logger.info(
                     f"Selected use case from command line: {self.use_case}")
             else:
@@ -69,6 +75,9 @@ class Pipeline:
                 self.logger.error("No valid input received.")
                 sys.exit(1)
 
+            # Set audio mode in timing tracker
+            self.timing_tracker.set_audio_mode(self.use_audio)
+
             # Process initial request
             llm_output = self._process_with_llm(initial_input)
             if not llm_output:
@@ -77,9 +86,17 @@ class Pipeline:
 
             self._handle_output(llm_output)
 
+            # Complete the first turn timing
+            self.timing_tracker.complete_turn()
+
             # Check if follow-up interactions are enabled
             if self.options.get("enable_follow_up", True):
                 self._handle_follow_up_interactions()
+
+            # Generate and display timing report
+            timing_report = self.timing_tracker.generate_report()
+            print("\n" + timing_report)
+            self.logger.info(f"Timing Report:\n{timing_report}")
 
         except KeyboardInterrupt:
             self.logger.info("Pipeline interrupted by user.")
@@ -105,8 +122,14 @@ class Pipeline:
 
         while follow_up_needed:
 
+            # Start timing transcription phase
+            self.timing_tracker.start_phase("transcription")
+
             # Get follow-up input using same method as initial interaction
             additional_input = self._get_input()
+
+            # End timing transcription phase
+            self.timing_tracker.end_phase("transcription")
 
             if additional_input is None:
                 self.logger.error("No valid follow-up input received.")
@@ -119,31 +142,63 @@ class Pipeline:
 
             # Check if user wants to end the interaction using LLM to determine intent
             if self._is_conversation_complete(additional_input):
+                # Start timing LLM inference phase for farewell
+                self.timing_tracker.start_phase("llm_inference")
+
                 # Generate a farewell message from the LLM
                 farewell_message = self._generate_farewell_message(
                     additional_input)
+
+                # End timing LLM inference phase
+                self.timing_tracker.end_phase("llm_inference")
+
                 if farewell_message:
                     print(f"\nResponse:\n{farewell_message}")
                     self.conversation_history.append(
                         {"role": "assistant", "content": farewell_message})
+
+                    # Start timing synthesis phase
+                    self.timing_tracker.start_phase("synthesis")
+
                     # Handle output (play/save speech if applicable)
                     self._handle_output(farewell_message)
+
+                    # End timing synthesis phase
+                    self.timing_tracker.end_phase("synthesis")
                 else:
                     print("\nThank you for using the pipeline!")
+
+                # Complete this turn's timing
+                self.timing_tracker.complete_turn()
 
                 follow_up_needed = False
                 continue
 
+            # Start timing LLM inference phase
+            self.timing_tracker.start_phase("llm_inference")
+
             # Process the follow-up with the entire conversation history
             follow_up_output = self._process_follow_up()
+
+            # End timing LLM inference phase
+            self.timing_tracker.end_phase("llm_inference")
 
             if follow_up_output:
                 # Update conversation history with assistant's response
                 self.conversation_history.append(
                     {"role": "assistant", "content": follow_up_output})
 
+                # Start timing synthesis phase
+                self.timing_tracker.start_phase("synthesis")
+
                 # Handle the output (synthesize speech if needed)
                 self._handle_output(follow_up_output)
+
+                # End timing synthesis phase
+                self.timing_tracker.end_phase("synthesis")
+
+                # Complete this turn's timing
+                self.timing_tracker.complete_turn()
             else:
                 self.logger.error(
                     "No valid output from follow-up LLM interaction.")
@@ -233,6 +288,9 @@ class Pipeline:
             else:
                 return self.ui.get_text_input()
         else:
+            # Start timing transcription phase
+            self.timing_tracker.start_phase("transcription")
+
             # Audio input
             if "audio_source" in self.options:
                 self.listen_from_wav = self.options["audio_source"]
@@ -253,11 +311,17 @@ class Pipeline:
                 speech_segment = self.audio.record_from_microphone()
 
             if speech_segment is None:
+                # End timing transcription phase
+                self.timing_tracker.end_phase("transcription")
                 return None
 
             transcribed = self.transcriber.transcribe(speech_segment)
             self.logger.info(f"Transcription: {transcribed}")
             print(f"\nTranscription:\n{transcribed}")
+
+            # End timing transcription phase
+            self.timing_tracker.end_phase("transcription")
+
             return transcribed
 
     def _is_conversation_complete(self, user_input):
@@ -327,6 +391,9 @@ class Pipeline:
 
     def _process_with_llm(self, transcribed_text):
         """Process the transcribed text with LLM."""
+        # Start timing LLM inference phase
+        self.timing_tracker.start_phase("llm_inference")
+
         if not self.llm.ensure_model_available(Config.LLM.MODEL):
             self.logger.critical(f"Could not obtain model {Config.LLM.MODEL}.")
             sys.exit(1)
@@ -367,12 +434,25 @@ class Pipeline:
             print(f"\nResponse:\n{llm_output}")
             self.conversation_history.append(
                 {"role": "assistant", "content": llm_output})
+
+            # End timing LLM inference phase
+            self.timing_tracker.end_phase("llm_inference")
+
             return llm_output
+
+        # End timing LLM inference phase
+        self.timing_tracker.end_phase("llm_inference")
 
         return None
 
     def _handle_output(self, llm_output):
         """Handle the output from LLM (save/play synthesized speech)."""
+        # Start timing synthesis phase if not already started
+        if self.use_audio:
+            # Note: We don't check if synthesis phase already started because the method
+            # is idempotent and will be called by other methods in the correct sequence
+            self.timing_tracker.start_phase("synthesis")
+
         if "output_mode" in self.options:
             output_choice = self.options["output_mode"]
             self.logger.info(f"Output mode from command line: {output_choice}")
@@ -420,3 +500,7 @@ class Pipeline:
         elif output_choice == '3':  # Save and play
             self.synthesis.play_output(filename)
             self.logger.info("Audio playback completed.")
+
+        # End timing synthesis phase if in audio mode
+        if self.use_audio:
+            self.timing_tracker.end_phase("synthesis")

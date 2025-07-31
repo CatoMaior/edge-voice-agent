@@ -1,3 +1,5 @@
+"""General questions for testing the pipeline's reasoning capabilities."""
+
 import argparse
 
 questions = [

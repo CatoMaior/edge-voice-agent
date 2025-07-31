@@ -1,7 +1,7 @@
 """Manager for loading use case-specific resources."""
 
 import os
-import importlib.util
+import importlib
 from pathlib import Path
 
 class UseCaseManager:
@@ -20,9 +20,14 @@ class UseCaseManager:
         else:
             self.base_dir = Path(base_dir)
 
+        # Add this line to fix the error - use_cases_dir should point to the same directory
+        self.use_cases_dir = self.base_dir
+
         # Validate that the directory exists
         if not self.base_dir.exists() or not self.base_dir.is_dir():
             raise ValueError(f"Use case directory not found: {self.base_dir}")
+
+        self.current_input_index = {}  # Track current input index for each use case
 
     def get_questions(self, use_case="general"):
         """Get questions for the specified use case.
@@ -45,8 +50,25 @@ class UseCaseManager:
 
         return questions_module.questions
 
+    def get_inputs(self, use_case="general"):
+        """Get the list of predefined inputs for a use case.
+
+        Args:
+            use_case: Name of the use case (corresponds to a subdirectory)
+
+        Returns:
+            List of predefined inputs for the specified use case
+        """
+        try:
+            # Import the inputs module for the use case
+            inputs_module = importlib.import_module(f"use_cases.{use_case}.inputs")
+            return inputs_module.inputs
+        except (ImportError, AttributeError):
+            # Fall back to empty list if module or attribute doesn't exist
+            return []
+
     def get_input_wav_path(self, use_case="general"):
-        """Get the path to the input WAV file for the specified use case.
+        """Get the path to an input WAV file for a use case, rotating through available files.
 
         Args:
             use_case: Name of the use case (corresponds to a subdirectory)
@@ -54,12 +76,43 @@ class UseCaseManager:
         Returns:
             Path to the input WAV file
         """
-        wav_file = self.base_dir / use_case / "input.wav"
+        # Initialize index for this use case if not already done
+        if use_case not in self.current_input_index:
+            self.current_input_index[use_case] = 0
 
-        if not wav_file.exists():
-            raise ValueError(f"Input WAV file not found for use case: {use_case}")
+        # Get list of inputs for this use case
+        inputs = self.get_inputs(use_case)
 
-        return str(wav_file)
+        # If no inputs, return a default path
+        if not inputs:
+            return os.path.join(self.use_cases_dir, use_case, "input1.wav")
+
+        # Get the current index and increment for next call
+        index = self.current_input_index[use_case]
+        wav_file = f"input{index + 1}.wav"
+
+        # Increment for next call and wrap around if needed
+        self.current_input_index[use_case] = (index + 1) % len(inputs)
+
+        return os.path.join(self.use_cases_dir, use_case, wav_file)
+
+    def get_current_input_transcription(self, use_case="general"):
+        """Get the transcription for the current input file.
+
+        Args:
+            use_case: Name of the use case (corresponds to a subdirectory)
+
+        Returns:
+            Transcription of the current input file
+        """
+        inputs = self.get_inputs(use_case)
+        if not inputs:
+            return ""
+
+        # Get index before it was incremented in get_input_wav_path
+        index = (self.current_input_index[use_case] - 1) % len(inputs) if use_case in self.current_input_index else 0
+
+        return inputs[index] if index < len(inputs) else ""
 
     def get_available_use_cases(self):
         """Get a list of available use cases.
