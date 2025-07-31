@@ -96,10 +96,10 @@ class ConversationTimingTracker:
 
         for i, turn in enumerate(self.turns, 1):
             report.append(f"\nTurn {i}:")
-            report.append(f"  Total duration: {turn.total:.2f} seconds")
-            report.append(f"  Transcription: {turn.transcription.duration:.2f}s ({turn.transcription.percentage:.1f}%)")
-            report.append(f"  LLM Inference: {turn.llm_inference.duration:.2f}s ({turn.llm_inference.percentage:.1f}%)")
-            report.append(f"  Speech Synthesis: {turn.synthesis.duration:.2f}s ({turn.synthesis.percentage:.1f}%)")
+            report.append(f"  Total duration: {turn.total:.4f} seconds")
+            report.append(f"  Transcription: {turn.transcription.duration:.4f}s ({turn.transcription.percentage:.2f}%)")
+            report.append(f"  LLM Inference: {turn.llm_inference.duration:.4f}s ({turn.llm_inference.percentage:.2f}%)")
+            report.append(f"  Speech Synthesis: {turn.synthesis.duration:.4f}s ({turn.synthesis.percentage:.2f}%)")
 
         # Add summary if more than one turn
         if len(self.turns) > 1:
@@ -109,9 +109,9 @@ class ConversationTimingTracker:
             avg_synth = sum(turn.synthesis.duration for turn in self.turns) / len(self.turns)
 
             report.append("\nSummary (Average):")
-            report.append(f"  Average turn duration: {avg_total:.2f} seconds")
-            report.append(f"  Average transcription: {avg_trans:.2f}s ({avg_trans/avg_total*100:.1f}%)")
-            report.append(f"  Average LLM inference: {avg_llm:.2f}s ({avg_llm/avg_total*100:.1f}%)")
-            report.append(f"  Average speech synthesis: {avg_synth:.2f}s ({avg_synth/avg_total*100:.1f}%)")
+            report.append(f"  Average turn duration: {avg_total:.4f} seconds")
+            report.append(f"  Average transcription: {avg_trans:.4f}s ({avg_trans/avg_total*100:.2f}%)")
+            report.append(f"  Average LLM inference: {avg_llm:.4f}s ({avg_llm/avg_total*100:.2f}%)")
+            report.append(f"  Average speech synthesis: {avg_synth:.4f}s ({avg_synth/avg_total*100:.2f}%)")
 
         return "\n".join(report)
