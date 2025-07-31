@@ -1,0 +1,196 @@
+"""
+Timing metrics collection.
+"""
+
+import time
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Any
+from .base import MetricsCollector, StatisticsResult
+
+class TimingMetrics(MetricsCollector):
+    """Collects timing metrics for components."""
+
+    def __init__(self):
+        """Initialize timing metrics collector."""
+        super().__init__("timing", "Execution timing metrics")
+        self.current_timers: Dict[str, float] = {}
+
+    def start_timer(self, timer_name: str):
+        """Start a named timer.
+
+        Args:
+            timer_name: Name of the timer
+        """
+        self.current_timers[timer_name] = time.time()
+
+    def stop_timer(self, timer_name: str) -> Optional[float]:
+        """Stop a named timer and record the duration.
+
+        Args:
+            timer_name: Name of the timer
+
+        Returns:
+            Duration in seconds or None if timer not found
+        """
+        if timer_name not in self.current_timers:
+            return None
+
+        start_time = self.current_timers.pop(timer_name)
+        duration = time.time() - start_time
+        self.add_metric(timer_name, duration)
+        return duration
+
+    def get_timer_statistics(self, timer_name: str) -> Optional[StatisticsResult]:
+        """Get statistics for a specific timer.
+
+        Args:
+            timer_name: Name of the timer
+
+        Returns:
+            StatisticsResult if timer exists, None otherwise
+        """
+        return self.get_statistics(timer_name, "s")
+
+
+@dataclass
+class PhaseTiming:
+    """Stores timing information for a specific phase of processing."""
+    duration: float  # Duration in seconds
+    percentage: float = 0.0  # Percentage of total turn time (calculated later)
+
+@dataclass
+class TurnTiming:
+    """Stores timing information for a complete conversation turn."""
+    transcription: PhaseTiming
+    llm_inference: PhaseTiming
+    synthesis: PhaseTiming
+    total: float  # Total turn duration in seconds
+    extra: Dict[str, PhaseTiming] = field(default_factory=dict)  # For any additional phases
+
+
+class ConversationTimingTracker:
+    """Tracks timing information for all conversation turns."""
+
+    def __init__(self):
+        """Initialize the timing tracker."""
+        self.turns: List[TurnTiming] = []
+        self.current_turn: Dict[str, float] = {}
+        self.audio_mode: bool = False
+
+    def set_audio_mode(self, is_audio_mode: bool):
+        """Set whether the interaction is in audio mode."""
+        self.audio_mode = is_audio_mode
+
+    def start_phase(self, phase_name: str):
+        """Start timing a specific phase."""
+        if not self.audio_mode:
+            return
+
+        self.current_turn[f"{phase_name}_start"] = time.time()
+
+    def end_phase(self, phase_name: str):
+        """End timing a specific phase and record duration."""
+        if not self.audio_mode:
+            return
+
+        if f"{phase_name}_start" in self.current_turn:
+            self.current_turn[f"{phase_name}_duration"] = time.time() - self.current_turn[f"{phase_name}_start"]
+
+    def complete_turn(self):
+        """Complete the current turn and prepare for the next one."""
+        if not self.audio_mode or not self._has_timing_data():
+            return
+
+        # Extract phase durations with fallback to 0.0 if missing
+        transcription_duration = self.current_turn.get("transcription_duration", 0.0)
+        llm_inference_duration = self.current_turn.get("llm_inference_duration", 0.0)
+        synthesis_duration = self.current_turn.get("synthesis_duration", 0.0)
+
+        # Get any extra phases (not the standard three)
+        extra_phases = {}
+        for key, value in self.current_turn.items():
+            if key.endswith("_duration") and key not in ["transcription_duration", "llm_inference_duration", "synthesis_duration"]:
+                phase_name = key.replace("_duration", "")
+                extra_phases[phase_name] = value
+
+        # Calculate total turn duration
+        total_duration = transcription_duration + llm_inference_duration + synthesis_duration + sum(extra_phases.values())
+
+        # Calculate percentages
+        trans_percent = (transcription_duration / total_duration * 100) if total_duration > 0 else 0
+        llm_percent = (llm_inference_duration / total_duration * 100) if total_duration > 0 else 0
+        synth_percent = (synthesis_duration / total_duration * 100) if total_duration > 0 else 0
+
+        # Create extra phase timings
+        extra_phase_timings = {}
+        for phase_name, duration in extra_phases.items():
+            percent = (duration / total_duration * 100) if total_duration > 0 else 0
+            extra_phase_timings[phase_name] = PhaseTiming(duration, percent)
+
+        # Create timing objects
+        turn_timing = TurnTiming(
+            transcription=PhaseTiming(transcription_duration, trans_percent),
+            llm_inference=PhaseTiming(llm_inference_duration, llm_percent),
+            synthesis=PhaseTiming(synthesis_duration, synth_percent),
+            total=total_duration,
+            extra=extra_phase_timings
+        )
+
+        # Add to list of turns
+        self.turns.append(turn_timing)
+
+        # Reset current turn
+        self.current_turn = {}
+
+    def _has_timing_data(self) -> bool:
+        """Check if there is any timing data for the current turn."""
+        return any(key.endswith("_duration") for key in self.current_turn.keys())
+
+    def generate_report(self) -> str:
+        """Generate a formatted timing report for all conversation turns."""
+        if not self.audio_mode:
+            return "Timing report is only available in audio interaction mode."
+
+        if not self.turns:
+            return "No timing data available."
+
+        report = ["Conversation Turn Timing Report", "=" * 35]
+
+        for i, turn in enumerate(self.turns, 1):
+            report.append(f"\nTurn {i}:")
+            report.append(f"  Total duration: {turn.total:.2f} seconds")
+            report.append(f"  Transcription: {turn.transcription.duration:.2f}s ({turn.transcription.percentage:.1f}%)")
+            report.append(f"  LLM Inference: {turn.llm_inference.duration:.2f}s ({turn.llm_inference.percentage:.1f}%)")
+            report.append(f"  Speech Synthesis: {turn.synthesis.duration:.2f}s ({turn.synthesis.percentage:.1f}%)")
+
+            # Add any extra phases
+            for name, timing in turn.extra.items():
+                report.append(f"  {name.capitalize()}: {timing.duration:.2f}s ({timing.percentage:.1f}%)")
+
+        # Add summary if more than one turn
+        if len(self.turns) > 1:
+            avg_total = sum(turn.total for turn in self.turns) / len(self.turns)
+            avg_trans = sum(turn.transcription.duration for turn in self.turns) / len(self.turns)
+            avg_llm = sum(turn.llm_inference.duration for turn in self.turns) / len(self.turns)
+            avg_synth = sum(turn.synthesis.duration for turn in self.turns) / len(self.turns)
+
+            report.append("\nSummary (Average):")
+            report.append(f"  Average turn duration: {avg_total:.2f} seconds")
+            report.append(f"  Average transcription: {avg_trans:.2f}s ({avg_trans/avg_total*100:.1f}%)")
+            report.append(f"  Average LLM inference: {avg_llm:.2f}s ({avg_llm/avg_total*100:.1f}%)")
+            report.append(f"  Average speech synthesis: {avg_synth:.2f}s ({avg_synth/avg_total*100:.1f}%)")
+
+            # Add averages for extra phases if they exist
+            extra_phases = set()
+            for turn in self.turns:
+                extra_phases.update(turn.extra.keys())
+
+            for phase_name in extra_phases:
+                # Calculate average for this phase, considering only turns that have it
+                turns_with_phase = [turn for turn in self.turns if phase_name in turn.extra]
+                if turns_with_phase:
+                    avg_duration = sum(turn.extra[phase_name].duration for turn in turns_with_phase) / len(turns_with_phase)
+                    avg_percent = avg_duration / avg_total * 100 if avg_total > 0 else 0
+                    report.append(f"  Average {phase_name}: {avg_duration:.2f}s ({avg_percent:.1f}%)")
+
+        return "\n".join(report)

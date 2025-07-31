@@ -16,11 +16,11 @@ Modules:
 from .adc_reader import read_adc, simulate_adc_output
 from .utils import measure_power, calculate_statistics
 from .component_tests import measure_llm_power, measure_transcription_power, measure_synthesis_power, measure_idle_power
-from .report import generate_report_string, save_report
+from .report import generate_report_string, save_power_report
 
 __all__ = [
     'read_adc', 'simulate_adc_output',
     'measure_power', 'calculate_statistics',
     'measure_llm_power', 'measure_transcription_power', 'measure_synthesis_power', 'measure_idle_power',
-    'generate_report_string', 'save_report'
+    'generate_report_string', 'save_power_report'
 ]

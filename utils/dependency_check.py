@@ -106,7 +106,7 @@ def check_imports(modules: Set[str]) -> Tuple[bool, List[str]]:
 
     # Skip standard library modules and local project modules
     std_lib_modules = set(sys.builtin_module_names)
-    project_modules = {'core', 'pipeline_components', 'performance_tests', 'power_measurement', 'benchmarks', 'utils'}
+    project_modules = {'core', 'pipeline_components', 'performance_tests', 'power_measurement', 'benchmarks', 'utils', 'metrics'}
 
     for module in modules:
         # Skip standard library and local project modules

@@ -5,11 +5,12 @@ Functions for generating and saving power measurement reports.
 import os
 import datetime
 import platform
-from .constants import PRECISION_MAP
+from metrics.reporting import format_metrics, save_report
+from .utils import PowerMetrics
 
 def format_metric(component_name, stats):
     """
-    Format metrics for a component according to the standard format.
+    Format metrics for a component in a clean, readable format.
 
     Args:
         component_name (str): Name of the component
@@ -18,17 +19,13 @@ def format_metric(component_name, stats):
     Returns:
         str: Formatted metrics
     """
-    formatted = f"  Power Consumption:\n"
+    result = ""
+    for key, value in stats.items():
+        # Format each statistic as a simple key-value pair
+        formatted_key = key.replace('_', ' ').capitalize()
+        result += f"  {formatted_key}: {value:.3f} W\n"
 
-    precision = PRECISION_MAP.get('power', 3)
-    unit_suffix = " W"
-
-    formatted += f"    Minimum: {stats['min']:.{precision}f}{unit_suffix}\n"
-    formatted += f"    Maximum: {stats['max']:.{precision}f}{unit_suffix}\n"
-    formatted += f"    Average: {stats['avg']:.{precision}f}{unit_suffix}\n"
-    formatted += f"    Std Dev: {stats['std_dev']:.{precision}f}{unit_suffix}\n"
-
-    return formatted
+    return result
 
 def generate_report_string(report_data, disabled_components=None):
     """
@@ -71,7 +68,7 @@ def print_report_summary(report_data):
         print(f"{component.capitalize()} - Min: {stats['min']:.3f} W, Max: {stats['max']:.3f} W, "
               f"Avg: {stats['avg']:.3f} W, Std Dev: {stats['std_dev']:.3f} W")
 
-def save_report(report_data, filename=None):
+def save_power_report(report_data, filename=None):
     """
     Save the power measurement report to a file.
 
@@ -82,6 +79,8 @@ def save_report(report_data, filename=None):
     Returns:
         str: Path to the saved file
     """
+    report_text = generate_report_string(report_data)
+    return save_report(report_text, base_dir="power_logs", filename=filename)
     try:
         # Get hostname
         hostname = platform.node().lower()

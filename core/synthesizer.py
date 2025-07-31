@@ -3,10 +3,12 @@ import os
 import json
 import numpy as np
 import sounddevice as sd
-import psutil
 import argparse
 import time
 from .config import Config
+from metrics.memory import MemoryMetrics
+from metrics.timing import TimingMetrics
+from metrics.performance import RTFMetrics
 
 class Synthesizer:
 	def __init__(self, model_path: str):
@@ -14,6 +16,9 @@ class Synthesizer:
 		self.voice = None
 		self.sample_rate = 16000  # Default sample rate
 		self._initialized = False
+		self.memory_metrics = MemoryMetrics()
+		self.timing_metrics = TimingMetrics()
+		self.rtf_metrics = RTFMetrics()
 
 	def _initialize_if_needed(self):
 		"""Initialize the PiperVoice model if it hasn't been initialized yet."""
@@ -41,26 +46,22 @@ class Synthesizer:
 		try:
 			os.makedirs(os.path.dirname(filename), exist_ok=True)
 
-			process = psutil.Process()
-			before_ram = process.memory_info().rss / (1024 * 1024)
+			with self.memory_metrics.measure_usage("ram_usage_mb"):
+				with self.timing_metrics.measure_time("synthesis_time"):
+					with wave.open(filename, "w") as wav_file:
+						self.voice.synthesize(text, wav_file)
 
-			start_time = time.time()
-
-			with wave.open(filename, "w") as wav_file:
-				self.voice.synthesize(text, wav_file)
-
-			end_time = time.time()
-
-			after_ram = process.memory_info().rss / (1024 * 1024)
-			ram_usage = after_ram - before_ram
-
+			# Calculate RTF
 			audio_duration = self.calculate_audio_duration(filename)
-			synthesis_time = end_time - start_time
-			rtf = synthesis_time / audio_duration if audio_duration > 0 else float('inf')
+			synthesis_time = self.timing_metrics.get_statistics("synthesis_time").max
+			rtf = self.rtf_metrics.record_rtf(synthesis_time, audio_duration)
+
+			ram_usage = self.memory_metrics.get_statistics("ram_usage_mb").max
 
 			return {
 				"ram_usage_mb": round(ram_usage, 2),
-				"real_time_factor": round(rtf, 3)
+				"real_time_factor": round(rtf, 3),
+				"output_file": filename
 			}
 		except Exception as e:
 			if hasattr(self, 'logger') and self.logger:
@@ -108,7 +109,6 @@ def get_stats(text: str, output_file: str) -> dict:
 	try:
 		synthesizer = Synthesizer(Config.SYNTHESIS.PIPER_MODEL_PATH)
 		stats = synthesizer.save_output(text, output_file)
-		stats["output_file"] = output_file,
 		return stats
 	except Exception as e:
 		return {"error": str(e), "output_file": output_file}

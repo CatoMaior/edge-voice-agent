@@ -2,10 +2,12 @@ import wave
 from moonshine_onnx import MoonshineOnnxModel, load_tokenizer
 import sys
 import numpy as np
-import psutil
 import json
 import time
 from .config import Config
+from metrics.memory import MemoryMetrics
+from metrics.timing import TimingMetrics
+from metrics.performance import RTFMetrics
 
 class Transcriber:
 	def __init__(self, logger=None, model_name=None, return_stats=False):
@@ -20,6 +22,9 @@ class Transcriber:
 			sys.exit(1)
 		self.logger = logger
 		self.return_stats = return_stats
+		self.memory_metrics = MemoryMetrics()
+		self.timing_metrics = TimingMetrics()
+		self.rtf_metrics = RTFMetrics()
 
 	def __call__(self, audio):
 		if len(audio) == 0:
@@ -27,23 +32,19 @@ class Transcriber:
 				self.logger.warning("Empty audio received for transcription")
 			return "[empty audio]"
 		try:
-			process = psutil.Process()
-			before_ram = process.memory_info().rss / (1024 * 1024)
+			with self.memory_metrics.measure_usage("ram_usage_mb"):
+				with self.timing_metrics.measure_time("transcription_time"):
+					tokens = self.model.generate(audio[np.newaxis, :].astype(np.float32))
+					transcription = self.tokenizer.decode_batch(tokens)[0]
 
-			start_time = time.time()
-
-			tokens = self.model.generate(audio[np.newaxis, :].astype(np.float32))
-			transcription = self.tokenizer.decode_batch(tokens)[0]
-
-			end_time = time.time()
-
-			after_ram = process.memory_info().rss / (1024 * 1024)
-			ram_usage = after_ram - before_ram
-
-			transcription_time = end_time - start_time
-			rtf = transcription_time / self.audio_duration if self.audio_duration > 0 else None
+			# Calculate RTF if audio duration is known
+			if self.audio_duration > 0:
+				transcription_time = self.timing_metrics.get_statistics("transcription_time").max
+				self.rtf_metrics.record_rtf(transcription_time, self.audio_duration)
 
 			if self.return_stats:
+				ram_usage = self.memory_metrics.get_statistics("ram_usage_mb").max
+				rtf = self.rtf_metrics.get_statistics("rtf").max if "rtf" in self.rtf_metrics.metrics else 0.0
 				return transcription, round(ram_usage, 2), round(rtf, 3)
 			return transcription
 		except Exception as e:

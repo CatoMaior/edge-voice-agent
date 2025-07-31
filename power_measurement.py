@@ -40,7 +40,7 @@ from power_measurement.component_tests import (
     measure_transcription_power,
     measure_synthesis_power
 )
-from power_measurement.report import generate_report_string, save_report
+from power_measurement.report import generate_report_string, save_power_report
 
 def parse_arguments():
     """Parse command line arguments."""
@@ -96,10 +96,10 @@ def main():
     if not args.save and report:
         user_input = input("\nDo you want to save these results? [Y/n]: ").strip().lower()
         if user_input == '' or user_input == 'y':
-            saved_path = save_report(report)
+            saved_path = save_power_report(report)
             print(f"Results saved to: {saved_path}")
     elif args.save and report:
-        saved_path = save_report(report)
+        saved_path = save_power_report(report)
         print(f"Results saved to: {saved_path}")
 
 if __name__ == '__main__':
