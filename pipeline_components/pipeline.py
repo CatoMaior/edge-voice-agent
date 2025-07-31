@@ -122,14 +122,8 @@ class Pipeline:
 
         while follow_up_needed:
 
-            # Start timing transcription phase
-            self.timing_tracker.start_phase("transcription")
-
             # Get follow-up input using same method as initial interaction
             additional_input = self._get_input()
-
-            # End timing transcription phase
-            self.timing_tracker.end_phase("transcription")
 
             if additional_input is None:
                 self.logger.error("No valid follow-up input received.")
@@ -140,10 +134,11 @@ class Pipeline:
             self.conversation_history.append(
                 {"role": "user", "content": additional_input})
 
+			# Start timing LLM inference phase for farewell
+            self.timing_tracker.start_phase("llm_inference")
+
             # Check if user wants to end the interaction using LLM to determine intent
             if self._is_conversation_complete(additional_input):
-                # Start timing LLM inference phase for farewell
-                self.timing_tracker.start_phase("llm_inference")
 
                 # Generate a farewell message from the LLM
                 farewell_message = self._generate_farewell_message(
@@ -157,14 +152,9 @@ class Pipeline:
                     self.conversation_history.append(
                         {"role": "assistant", "content": farewell_message})
 
-                    # Start timing synthesis phase
-                    self.timing_tracker.start_phase("synthesis")
-
                     # Handle output (play/save speech if applicable)
                     self._handle_output(farewell_message)
 
-                    # End timing synthesis phase
-                    self.timing_tracker.end_phase("synthesis")
                 else:
                     print("\nThank you for using the pipeline!")
 
@@ -173,9 +163,6 @@ class Pipeline:
 
                 follow_up_needed = False
                 continue
-
-            # Start timing LLM inference phase
-            self.timing_tracker.start_phase("llm_inference")
 
             # Process the follow-up with the entire conversation history
             follow_up_output = self._process_follow_up()
@@ -188,14 +175,8 @@ class Pipeline:
                 self.conversation_history.append(
                     {"role": "assistant", "content": follow_up_output})
 
-                # Start timing synthesis phase
-                self.timing_tracker.start_phase("synthesis")
-
                 # Handle the output (synthesize speech if needed)
                 self._handle_output(follow_up_output)
-
-                # End timing synthesis phase
-                self.timing_tracker.end_phase("synthesis")
 
                 # Complete this turn's timing
                 self.timing_tracker.complete_turn()
@@ -264,9 +245,15 @@ class Pipeline:
             if speech_segment is None:
                 return None
 
+			# Start timing transcription phase
+            self.timing_tracker.start_phase("transcription")
             transcribed = self.transcriber.transcribe(speech_segment)
             self.logger.info(f"Transcription: {transcribed}")
             print(f"\nTranscription:\n{transcribed}")
+
+            # End timing transcription phase
+            self.timing_tracker.end_phase("transcription")
+
             return transcribed
 
     def _handle_input(self):
