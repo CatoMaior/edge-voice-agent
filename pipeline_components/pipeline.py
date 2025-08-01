@@ -1,5 +1,6 @@
 import json
 import sys
+import os
 from datetime import datetime
 
 from core.config import Config
@@ -97,6 +98,15 @@ class Pipeline:
             timing_report = self.timing_tracker.generate_report()
             print("\n" + timing_report)
             self.logger.info(f"Timing Report:\n{timing_report}")
+
+            # Handle saving timing report
+            if self.options.get("save_timing_report", False):
+                self._save_timing_report(timing_report)
+            else:
+                # Ask user if they want to save the report
+                save_report = input("\nDo you want to save the timing report to a file? (y/N): ").strip().lower()
+                if save_report == 'y' or save_report == 'yes':
+                    self._save_timing_report(timing_report)
 
         except KeyboardInterrupt:
             self.logger.info("Pipeline interrupted by user.")
@@ -500,3 +510,19 @@ class Pipeline:
         # End timing synthesis phase if in audio mode
         if self.use_audio:
             self.timing_tracker.end_phase("synthesis")
+
+    def _save_timing_report(self, report):
+        """Save the timing report to a file.
+
+        Args:
+            report (str): The timing report content to save
+        """
+        try:
+            from metrics.report_storage import save_timing_report
+            filepath = save_timing_report(report)
+            print(f"Timing report saved to: {filepath}")
+            self.logger.info(f"Timing report saved to: {filepath}")
+
+        except Exception as e:
+            self.logger.error(f"Error saving timing report: {e}")
+            print(f"Error saving timing report: {e}")

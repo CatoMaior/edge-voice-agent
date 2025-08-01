@@ -12,6 +12,7 @@ ensure_dependencies()
 # Now proceed with other imports
 import argparse
 from pipeline_components.pipeline import Pipeline
+from metrics.report_storage import save_timing_report  # Add import for timing report storage
 
 def parse_arguments():
     """Parse command line arguments for the pipeline."""
@@ -31,7 +32,7 @@ Examples:
 
   # Play the synthesized output
   python pipeline.py --mode text --text "Explain quantum computing" --output play
-  
+
   # Use default paths for input/output without prompting
   python pipeline.py --mode audio --source file --output save --use-default-input --use-default-output
         """,
@@ -76,6 +77,8 @@ Examples:
                         help="Display detailed debug information in the console during execution")
     misc_group.add_argument("--no-follow-up", action="store_true",
                         help="Disable follow-up questions for additional details")
+    misc_group.add_argument("--save-timing-report", action="store_true",
+                        help="Save timing report to a file without prompting")
 
     return parser.parse_args()
 
@@ -117,6 +120,9 @@ def main():
     # Add new options for using default paths
     options["use_default_input"] = args.use_default_input
     options["use_default_output"] = args.use_default_output
+
+    # Add new option for saving timing report
+    options["save_timing_report"] = args.save_timing_report
 
     pipeline = Pipeline(options=options)
     pipeline.run()

@@ -24,5 +24,6 @@ DEFAULT_UNITS = {
 LOG_DIRECTORIES = {
     "performance": "performance_logs",
     "power": "power_logs",
-    "benchmark": "benchmark_results"
+    "benchmark": "benchmark_results",
+    "timing": "timing_reports"
 }
