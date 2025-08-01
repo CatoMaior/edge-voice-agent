@@ -31,6 +31,9 @@ Examples:
 
   # Play the synthesized output
   python pipeline.py --mode text --text "Explain quantum computing" --output play
+  
+  # Use default paths for input/output without prompting
+  python pipeline.py --mode audio --source file --output save --use-default-input --use-default-output
         """,
         formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -57,12 +60,16 @@ Examples:
                         help="Select audio source: 'file' to use a WAV file or 'microphone' to record live")
     audio_group.add_argument("-f", "--file", type=str, metavar="PATH",
                         help="Path to WAV file for audio input (used when --source=file)")
+    audio_group.add_argument("--use-default-input", action="store_true",
+                        help="Use default WAV file input without prompting (used when --source=file)")
 
     # Output options
     output_group.add_argument("-o", "--output", choices=["save", "play", "both", "none"],
                         help="Control output handling: 'save' to file, 'play' immediately, 'both', or 'none'")
     output_group.add_argument("-n", "--output-name", type=str, metavar="FILENAME",
                         help="Custom filename for saving the synthesized speech output (used when --output includes 'save')")
+    output_group.add_argument("--use-default-output", action="store_true",
+                        help="Use default output path without prompting (used when --output includes 'save')")
 
     # Miscellaneous
     misc_group.add_argument("--log-to-console", action="store_true",
@@ -106,6 +113,10 @@ def main():
 
     # Set the follow-up interactions option (enabled by default)
     options["enable_follow_up"] = not args.no_follow_up
+
+    # Add new options for using default paths
+    options["use_default_input"] = args.use_default_input
+    options["use_default_output"] = args.use_default_output
 
     pipeline = Pipeline(options=options)
     pipeline.run()

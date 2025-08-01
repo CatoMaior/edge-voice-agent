@@ -236,7 +236,8 @@ class Pipeline:
             # Audio input
             if self.listen_from_wav:
                 # For follow-ups with WAV, ask for new file path each time
-                wav_file_path = self.ui.get_wav_file_path()
+                use_default_input = "use_default_input" in self.options and self.options["use_default_input"]
+                wav_file_path = self.ui.get_wav_file_path(use_default_input)
                 speech_segment = self.audio.load_from_wav(wav_file_path)
             else:
                 # Microphone input
@@ -291,7 +292,8 @@ class Pipeline:
                     self.logger.info(
                         f"Using WAV file from command line: {self.wav_file_path}")
                 else:
-                    self.wav_file_path = self.ui.get_wav_file_path()
+                    use_default_input = "use_default_input" in self.options and self.options["use_default_input"]
+                    self.wav_file_path = self.ui.get_wav_file_path(use_default_input)
                 speech_segment = self.audio.load_from_wav(self.wav_file_path)
             else:
                 speech_segment = self.audio.record_from_microphone()
@@ -436,9 +438,6 @@ class Pipeline:
     def _handle_output(self, llm_output):
         """Handle the output from LLM (save/play synthesized speech)."""
         # Start timing synthesis phase if not already started
-        # if self.use_audio:
-            # Note: We don't check if synthesis phase already started because the method
-            # is idempotent and will be called by other methods in the correct sequence
 
         if "output_mode" in self.options:
             output_choice = self.options["output_mode"]
@@ -476,7 +475,8 @@ class Pipeline:
                 self.logger.info(
                     f"Using output filename from command line: {filename}")
             else:
-                filename = self.ui.get_output_filename(default_filename)
+                use_default_output = "use_default_output" in self.options and self.options["use_default_output"]
+                filename = self.ui.get_output_filename(default_filename, use_default_output)
 
             # Start timing synthesis phase
             self.timing_tracker.start_phase("synthesis")

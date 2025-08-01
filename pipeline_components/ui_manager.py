@@ -100,14 +100,14 @@ class UIManager:
         ).strip()
         return user_choice != '2'  # Default to WAV file (True) unless '2' is selected
 
-    def get_wav_file_path(self):
+    def get_wav_file_path(self, use_default_input=False):
         """Get WAV file path from user."""
         # Get the default WAV file for the current use case
         default_absolute_path = self.use_case_manager.get_input_wav_path(self.current_use_case)
-        
+
         # Get the transcription for the suggested file
         suggested_transcription = self.use_case_manager.get_current_input_transcription(self.current_use_case)
-        
+
         # Convert to a relative path for display purposes
         cwd = os.path.abspath(os.getcwd())
         if default_absolute_path.startswith(cwd):
@@ -116,19 +116,28 @@ class UIManager:
         else:
             # If not under current directory, just use the filename
             display_path = os.path.basename(default_absolute_path)
-        
+
         # Show the suggested input transcription if available
         suggestion_info = ""
         if suggested_transcription:
             suggestion_info = f", containing: \"{suggested_transcription}\""
-        
-        wav_file_path = input(
-            f"\n==============================\n"
-            f"WAV FILE INPUT\n"
-            f"==============================\n"
-            f"Enter the relative path to the WAV file (default: {display_path}{suggestion_info}): "
-        ).strip()
-        
+
+        if use_default_input:
+            print(
+                f"\n==============================\n"
+                f"WAV FILE INPUT\n"
+                f"==============================\n"
+                f"Using default WAV file: {display_path}{suggestion_info}\n"
+            )
+            wav_file_path = ""
+        else:
+            wav_file_path = input(
+                f"\n==============================\n"
+                f"WAV FILE INPUT\n"
+                f"==============================\n"
+                f"Enter the relative path to the WAV file (default: {display_path}{suggestion_info}): "
+            ).strip()
+
         # If user provided a path, use it; otherwise return the absolute path from use case manager
         if wav_file_path:
             # If the user provided a relative path, make it absolute
@@ -166,10 +175,19 @@ class UIManager:
         ).strip()
         return output_choice if output_choice in ['1', '2', '3', '4'] else '4'
 
-    def get_output_filename(self, default_filename):
+    def get_output_filename(self, default_filename, use_default_output=False):
         """Get filename for saving output."""
         # Ensure output directory exists
         os.makedirs(os.path.dirname(default_filename), exist_ok=True)
+
+        if use_default_output:
+            print(
+                f"\n==============================\n"
+                f"SAVE OUTPUT\n"
+                f"==============================\n"
+                f"Using default filename: {default_filename}\n"
+            )
+            return default_filename
 
         filename = input(
             f"\n==============================\n"
