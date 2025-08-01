@@ -1,7 +1,27 @@
 {
     "version": "0.2.0",
     "configurations": [
-        
+        {
+					"name": "Pipeline: thermostat, file, save (auto)",
+					"type": "debugpy",
+					"request": "launch",
+					"module": "pipeline",
+					"args": [
+						"--use-case",
+						"thermostat",
+						"--mode",
+						"audio",
+						"--source",
+						"file",
+						"--output",
+						"save",
+						"--use-default-input",
+						"--use-default-output"
+					],
+					"console": "integratedTerminal",
+					"justMyCode": false,
+					"cwd": "${workspaceFolder}"
+				},
         {
             "name": "Pipeline: thermostat, file, save",
             "type": "debugpy",
