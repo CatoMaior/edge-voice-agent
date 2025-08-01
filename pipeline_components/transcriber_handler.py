@@ -15,7 +15,7 @@ class TranscriberHandler:
             return ""
 
         try:
-            transcribed = self.transcriber(audio_data.flatten())
+            transcribed = self.transcriber(audio_data)
             return transcribed if transcribed else ""
         except Exception as e:
             self.logger.error(f"Transcription failed: {e}")

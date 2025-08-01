@@ -2,6 +2,7 @@ import json
 import sys
 import os
 from datetime import datetime
+import numpy as np
 
 from core.config import Config
 from core.config_utils import log_config
@@ -144,7 +145,7 @@ class Pipeline:
             self.conversation_history.append(
                 {"role": "user", "content": additional_input})
 
-			# Start timing LLM inference phase for farewell
+            # Start timing LLM inference phase for farewell
             self.timing_tracker.start_phase("llm_inference")
 
             # Check if user wants to end the interaction using LLM to determine intent
@@ -256,14 +257,15 @@ class Pipeline:
             if speech_segment is None:
                 return None
 
-			# Start timing transcription phase
-            self.timing_tracker.start_phase("transcription")
-            transcribed = self.transcriber.transcribe(speech_segment)
-            self.logger.info(f"Transcription: {transcribed}")
-            print(f"\nTranscription:\n{transcribed}")
+            converted_audio = speech_segment.flatten()[np.newaxis, :].astype(np.float32)
 
+            # Start timing transcription phase
+            self.timing_tracker.start_phase("transcription")
+            transcribed = self.transcriber.transcribe(converted_audio)
             # End timing transcription phase
             self.timing_tracker.end_phase("transcription")
+            self.logger.info(f"Transcription: {transcribed}")
+            print(f"\nTranscription:\n{transcribed}")
 
             return transcribed
 
@@ -309,13 +311,14 @@ class Pipeline:
                 speech_segment = self.audio.record_from_microphone()
 
             if speech_segment is None:
-                # End timing transcription phase
                 return None
+
+            converted_audio = speech_segment.flatten()[np.newaxis, :].astype(np.float32)
 
             # Start timing transcription phase
             self.timing_tracker.start_phase("transcription")
 
-            transcribed = self.transcriber.transcribe(speech_segment)
+            transcribed = self.transcriber.transcribe(converted_audio)
 
             # End timing transcription phase
             self.timing_tracker.end_phase("transcription")
@@ -506,10 +509,6 @@ class Pipeline:
         elif output_choice == '3':  # Save and play
             self.synthesis.play_output(filename)
             self.logger.info("Audio playback completed.")
-
-        # End timing synthesis phase if in audio mode
-        if self.use_audio:
-            self.timing_tracker.end_phase("synthesis")
 
     def _save_timing_report(self, report):
         """Save the timing report to a file.

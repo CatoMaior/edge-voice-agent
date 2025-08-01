@@ -34,7 +34,7 @@ class Transcriber:
 		try:
 			with self.memory_metrics.measure_usage("ram_usage_mb"):
 				with self.timing_metrics.measure_time("transcription_time"):
-					tokens = self.model.generate(audio[np.newaxis, :].astype(np.float32))
+					tokens = self.model.generate(audio)
 					transcription = self.tokenizer.decode_batch(tokens)[0]
 
 			# Calculate RTF if audio duration is known
