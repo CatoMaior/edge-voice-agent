@@ -92,7 +92,7 @@ class UseCaseManager:
         wav_file = f"input{index + 1}.wav"
 
         # Increment for next call and wrap around if needed
-        self.current_input_index[use_case] = (index + 1) % len(inputs)
+        self.current_input_index[use_case] = min(index + 1, len(inputs) - 1)
 
         return os.path.join(self.use_cases_dir, use_case, wav_file)
 
