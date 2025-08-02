@@ -5,6 +5,7 @@ import numpy as np
 import sounddevice as sd
 import argparse
 import time
+from piper.voice import PiperVoice
 from .config import Config
 from metrics.memory import MemoryMetrics
 from metrics.timing import TimingMetrics
@@ -18,13 +19,12 @@ class Synthesizer:
         self.memory_metrics = MemoryMetrics()
         self.timing_metrics = TimingMetrics()
         self.rtf_metrics = RTFMetrics()
+        self._initialize()
 
     def _initialize(self):
         """Initialize the PiperVoice model."""
 
         try:
-            # Only import Piper when we need it
-            from piper.voice import PiperVoice
             self.voice = PiperVoice.load(self.model_path)
             with open(f"{self.model_path}.json", "r") as model_config_file:
                 piper_config = json.load(model_config_file)
