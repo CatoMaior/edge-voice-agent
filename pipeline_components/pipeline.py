@@ -71,14 +71,14 @@ class Pipeline:
                 self.logger.critical("Ollama service is not running.")
                 sys.exit(1)
 
+            # Set up the interaction mode before getting input
+            self._setup_interaction_mode()
+
             # Get initial input
-            initial_input = self._handle_input()
+            initial_input = self._get_input()
             if not initial_input:
                 self.logger.error("No valid input received.")
                 sys.exit(1)
-
-            # Set audio mode in timing tracker
-            self.timing_tracker.set_audio_mode(self.use_audio)
 
             # Process initial request
             llm_output = self._process_with_llm(initial_input)
@@ -238,17 +238,50 @@ class Pipeline:
 
         return None
 
+    def _setup_interaction_mode(self):
+        """Set up the interaction mode (audio/text) and related settings."""
+        # Determine if we're using audio or text input
+        if "interaction_mode" in self.options:
+            self.use_audio = self.options["interaction_mode"]
+            self.logger.info(
+                f"Using {'audio' if self.use_audio else 'text'} input mode from command line")
+        else:
+            self.use_audio = self.ui.get_interaction_mode()
+
+        # Set audio mode in timing tracker
+        self.timing_tracker.set_audio_mode(self.use_audio)
+
+        # If using audio, determine source (WAV or microphone)
+        if self.use_audio:
+            if "audio_source" in self.options:
+                self.listen_from_wav = self.options["audio_source"]
+                self.logger.info(
+                    f"Using {'WAV file' if self.listen_from_wav else 'microphone'} as audio source from command line")
+            else:
+                self.listen_from_wav = self.ui.get_audio_source()
+
     def _get_input(self):
-        """Get user input using the previously established method (text, microphone or WAV)."""
+        """Get user input using the configured method (text, microphone or WAV)."""
         if not self.use_audio:
             # Text input
-            return self.ui.get_text_input()
+            if "text_input" in self.options and not hasattr(self, '_initial_input_processed'):
+                text_input = self.options["text_input"]
+                self.logger.info(f"Using text input from command line: {text_input}")
+                self._initial_input_processed = True
+                return text_input
+            else:
+                return self.ui.get_text_input()
         else:
             # Audio input
             if self.listen_from_wav:
-                # For follow-ups with WAV, ask for new file path each time
-                use_default_input = "use_default_input" in self.options and self.options["use_default_input"]
-                wav_file_path = self.ui.get_wav_file_path(use_default_input)
+                # For WAV file input
+                if "wav_file_path" in self.options and not hasattr(self, '_initial_input_processed'):
+                    wav_file_path = self.options["wav_file_path"]
+                    self.logger.info(f"Using WAV file from command line: {wav_file_path}")
+                    self._initial_input_processed = True
+                else:
+                    use_default_input = "use_default_input" in self.options and self.options["use_default_input"]
+                    wav_file_path = self.ui.get_wav_file_path(use_default_input)
                 speech_segment = self.audio.load_from_wav(wav_file_path)
             else:
                 # Microphone input
@@ -270,63 +303,9 @@ class Pipeline:
             return transcribed
 
     def _handle_input(self):
-        """Handle initial user input via text or audio and return transcribed text."""
-        if "interaction_mode" in self.options:
-            self.use_audio = self.options["interaction_mode"]
-            self.logger.info(
-                f"Using {'audio' if self.use_audio else 'text'} input mode from command line")
-        else:
-            self.use_audio = self.ui.get_interaction_mode()
-
-        if not self.use_audio:
-            # Text input
-            if "text_input" in self.options:
-                text_input = self.options["text_input"]
-                self.logger.info(
-                    f"Using text input from command line: {text_input}")
-                return text_input
-            else:
-                return self.ui.get_text_input()
-        else:
-            # Audio input
-            if "audio_source" in self.options:
-                self.use_audio = True
-                self.timing_tracker.set_audio_mode(True)
-                self.listen_from_wav = self.options["audio_source"]
-                self.logger.info(
-                    f"Using {'WAV file' if self.listen_from_wav else 'microphone'} as audio source from command line")
-            else:
-                self.listen_from_wav = self.ui.get_audio_source()
-
-            if self.listen_from_wav:
-                if "wav_file_path" in self.options:
-                    self.wav_file_path = self.options["wav_file_path"]
-                    self.logger.info(
-                        f"Using WAV file from command line: {self.wav_file_path}")
-                else:
-                    use_default_input = "use_default_input" in self.options and self.options["use_default_input"]
-                    self.wav_file_path = self.ui.get_wav_file_path(use_default_input)
-                speech_segment = self.audio.load_from_wav(self.wav_file_path)
-            else:
-                speech_segment = self.audio.record_from_microphone()
-
-            if speech_segment is None:
-                return None
-
-            converted_audio = speech_segment.flatten()[np.newaxis, :].astype(np.float32)
-
-            # Start timing transcription phase
-            self.timing_tracker.start_phase("transcription")
-
-            transcribed = self.transcriber.transcribe(converted_audio)
-
-            # End timing transcription phase
-            self.timing_tracker.end_phase("transcription")
-            self.logger.info(f"Transcription: {transcribed}")
-            print(f"\nTranscription:\n{transcribed}")
-
-
-            return transcribed
+        """DEPRECATED: Use _setup_interaction_mode() followed by _get_input() instead."""
+        self._setup_interaction_mode()
+        return self._get_input()
 
     def _is_conversation_complete(self, user_input):
         """Determine if the user wants to end the conversation.
