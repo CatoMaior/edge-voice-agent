@@ -3,8 +3,32 @@ Utility functions for power measurement.
 """
 
 import time
+import subprocess
 from metrics.base import MetricsCollector, StatisticsResult
-from .adc_reader import read_adc, parse_currents, parse_voltage, using_simulation
+from .adc_reader import read_adc, parse_currents, parse_voltage
+
+# Check if running on Jetson (has "tegra" in uname output)
+
+
+def is_jetson():
+    try:
+        uname_output = subprocess.check_output(
+            ["uname", "-a"]).decode("utf-8").lower()
+        return "tegra" in uname_output
+    except Exception:
+        return False
+
+
+# Conditionally import jtop
+if is_jetson():
+    try:
+        from jtop import jtop
+    except ImportError:
+        print("Warning: jtop not installed but running on Jetson. Falling back to ADC measurement.")
+        jtop = None
+else:
+    jtop = None
+
 
 class PowerMetrics(MetricsCollector):
     """Collects power consumption metrics."""
@@ -16,6 +40,7 @@ class PowerMetrics(MetricsCollector):
     def measure_power(self, seconds):
         """
         Measure power consumption for a specified number of seconds.
+        Uses jtop on Jetson platforms, or ADC reading on other platforms.
 
         Args:
             seconds (int): Duration of measurement in seconds
@@ -23,9 +48,31 @@ class PowerMetrics(MetricsCollector):
         Returns:
             list: Power readings in watts
         """
+        if is_jetson() and jtop is not None:
+            # Use jtop for Jetson power measurement
+            return self._measure_power_jetson(seconds)
+        else:
+            # Use ADC for standard measurement
+            return self._measure_power_adc(seconds)
+
+    def _measure_power_jetson(self, seconds):
+        """Measure power using Jetson jtop utility"""
+        print("Using Jetson jtop for power measurement")
+        with jtop() as jetson:
+            measurements = 0
+            while jetson.ok() and measurements < seconds:
+                power = jetson.power["tot"]["power"] / 1000
+                self.add_metric("power_consumption", power)
+                print(f"Power measurement (Jetson): {power:.3f} W")
+                measurements += 1
+
+        return self.metrics.get("power_consumption", [])
+
+    def _measure_power_adc(self, seconds):
+        """Measure power using ADC readings"""
+        print("Using ADC for power measurement")
         for _ in range(seconds):
-            if not using_simulation:
-                time.sleep(1)
+            time.sleep(1)
             lines = read_adc()
             currents = parse_currents(lines)
             voltages = parse_voltage(lines)
