@@ -176,7 +176,14 @@ if should_run_part "python-config"; then
 	mkdir -p "$UV_CACHE_DIR"
 	uv venv --python=$PYTHON_EXE
 	source .venv/bin/activate
-	uv pip install -r requirements.txt --cache-dir "$UV_CACHE_DIR/"
+	if uname -a | grep -q "tegra"; then
+		print_message "Detected Jetson platform, using Jetson-specific requirements"
+		sudo pip3 install -U jetson-stats
+		REQUIREMENTS_FILE="requirements_jetson.txt"
+	else
+		REQUIREMENTS_FILE="requirements.txt"
+	fi
+	uv pip install -r $REQUIREMENTS_FILE --cache-dir "$UV_CACHE_DIR/"
 fi
 
 if should_run_part "ollama-config"; then
