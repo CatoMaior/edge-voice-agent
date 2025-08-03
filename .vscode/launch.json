@@ -1,6 +1,16 @@
 {
     "version": "0.2.0",
     "configurations": [
+				{
+					"name": "Power measurement",
+					"type": "debugpy",
+					"request": "launch",
+					"module": "power_measurement",
+					"args": [],
+					"console": "integratedTerminal",
+					"justMyCode": false,
+					"cwd": "${workspaceFolder}"
+				},
         {
 					"name": "Pipeline: thermostat, file, save (auto)",
 					"type": "debugpy",
