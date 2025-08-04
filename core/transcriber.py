@@ -56,7 +56,7 @@ class Transcriber:
 		try:
 			with wave.open(file_path, "rb") as wav_file:
 				self.audio_duration = wav_file.getnframes() / wav_file.getframerate()
-			audio = np.memmap(file_path, dtype=np.int16, mode="r")
+			audio = (np.memmap(file_path, dtype=np.int16, mode="r").astype(np.float32) / 32768.0).flatten()[np.newaxis, :]
 			return self(audio)
 		except Exception as e:
 			if self.logger:
