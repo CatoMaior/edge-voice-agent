@@ -9,15 +9,7 @@ from typing import Dict, List, Any, Union, Optional
 import json
 
 from .base import MetricsCollector, StatisticsResult
-
-# Define precision map centrally
-PRECISION_MAP = {
-    "rtf": 3,
-    "ram_usage_mb": 2,
-    "eval_rate": 2,
-    "power": 3,
-    "time": 3,
-}
+from .constants import DEFAULT_PRECISION
 
 def format_metrics(metrics_collector: MetricsCollector, include_header: bool = True) -> str:
     """Format metrics from a collector into a human-readable string.
@@ -39,7 +31,7 @@ def format_metrics(metrics_collector: MetricsCollector, include_header: bool = T
         display_name = metric_name.replace('_', ' ').capitalize()
 
         # Determine precision and unit
-        precision = PRECISION_MAP.get(metric_name, 2)
+        precision = DEFAULT_PRECISION.get(metric_name, 2)
         unit = stats.unit if stats.unit else get_default_unit(metric_name)
         unit_suffix = f" {unit}" if unit else ""
 

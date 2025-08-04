@@ -12,7 +12,7 @@ ensure_dependencies()
 # Now proceed with other imports
 import argparse
 from performance_tests.run import run_performance_tests
-from performance_tests.utils import save_results
+from metrics.reporting import save_report
 
 def parse_arguments():
     parser = argparse.ArgumentParser(description="Run performance tests for pipeline components.")
@@ -43,5 +43,5 @@ if __name__ == "__main__":
         user_input = input("\nDo you want to save these results? [Y/n]: ").strip().lower()
         if user_input == '' or user_input == 'y':
             # Save the results that were already generated
-            saved_path = save_results(results_output)
+            saved_path = save_report(results_output, base_dir="performance_logs")
             print(f"Results saved to: {saved_path}")

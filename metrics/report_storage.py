@@ -74,3 +74,20 @@ def save_timing_report(report_content: str) -> str:
     """
     return save_report(report_content, report_type="timing", filename_prefix="results")
 
+def save_report(report_text: str, base_dir: str = "metrics_logs", filename: Optional[str] = None) -> str:
+    """Save a report to a file. Re-exported from reporting module for convenience.
+
+    Args:
+        report_text: The formatted report text
+        base_dir: Base directory for logs
+        filename: Optional specific filename
+
+    Returns:
+        Path to the saved file
+    """
+    return save_report(
+        report_text,
+        base_dir=LOG_DIRECTORIES["timing"],
+        filename=filename
+    )
+

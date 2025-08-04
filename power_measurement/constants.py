@@ -24,11 +24,3 @@ SYNTHESIS_DEFAULT_TEXT = "This is a test text for speech synthesis power measure
 
 # Report constants
 REPORT_FILE = "power_report.txt"
-
-# Define precision map for report formatting
-PRECISION_MAP = {
-    'power': 3,
-    'rtf': 3,
-    'ram_usage': 2,
-    'eval_rate': 2
-}

@@ -6,6 +6,7 @@ import os
 import datetime
 import platform
 from metrics.reporting import format_metrics, save_report
+from metrics.constants import DEFAULT_PRECISION
 from .utils import PowerMetrics
 
 def format_metric(component_name, stats):
@@ -23,7 +24,8 @@ def format_metric(component_name, stats):
     for key, value in stats.items():
         # Format each statistic as a simple key-value pair
         formatted_key = key.replace('_', ' ').capitalize()
-        result += f"  {formatted_key}: {value:.3f} W\n"
+        precision = DEFAULT_PRECISION.get('power', 3)
+        result += f"  {formatted_key}: {value:.{precision}} W\n"
 
     return result
 
