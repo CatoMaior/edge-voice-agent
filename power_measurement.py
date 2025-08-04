@@ -85,6 +85,7 @@ def main():
 
     # Measure synthesis power consumption
     if not args.no_synthesis:
+        os.environ["TOKENIZERS_PARALLELISM"] = "false"
         synthesis_readings = measure_synthesis_power()
         report['synthesis'] = calculate_statistics(synthesis_readings)
 
