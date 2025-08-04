@@ -69,7 +69,7 @@ def generate_report(
     collectors: List[MetricsCollector],
     title: str = "Performance Report",
     disabled_components: Optional[List[str]] = None
-) -> str:
+) -> tuple:
     """Generate a comprehensive report from multiple collectors.
 
     Args:
@@ -78,7 +78,9 @@ def generate_report(
         disabled_components: List of component names that were disabled
 
     Returns:
-        Formatted report as a string
+        A tuple containing:
+            - Formatted report as a string
+            - JSON representation of the report
     """
     report_lines = [title, "=" * len(title)]
 
@@ -94,7 +96,13 @@ def generate_report(
             report_lines.append("")  # Add spacing
             report_lines.append(format_metrics(collector))
 
-    return "\n".join(report_lines)
+    # Generate the text report
+    text_report = "\n".join(report_lines)
+    
+    # Generate the JSON report
+    json_report = metrics_to_json(collectors)
+    
+    return (text_report, json_report)
 
 def save_report(
     report_text: str,

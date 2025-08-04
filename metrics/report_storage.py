@@ -74,7 +74,8 @@ def save_timing_report(report_content: str) -> str:
     """
     return save_report(report_content, report_type="timing", filename_prefix="results")
 
-def save_report(report_text: str, base_dir: str = "metrics_logs", filename: Optional[str] = None) -> str:
+# Rename this function to avoid conflict with the one defined above
+def save_report_legacy(report_text: str, base_dir: str = "metrics_logs", filename: Optional[str] = None) -> str:
     """Save a report to a file. Re-exported from reporting module for convenience.
 
     Args:
@@ -85,9 +86,10 @@ def save_report(report_text: str, base_dir: str = "metrics_logs", filename: Opti
     Returns:
         Path to the saved file
     """
-    return save_report(
+    from .reporting import save_report as reporting_save_report
+    return reporting_save_report(
         report_text,
-        base_dir=LOG_DIRECTORIES["timing"],
+        base_dir=base_dir,
         filename=filename
     )
 

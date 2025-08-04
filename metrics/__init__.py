@@ -18,8 +18,8 @@ from .base import MetricsCollector, StatisticsResult
 from .memory import MemoryMetrics
 from .timing import TimingMetrics, ConversationTimingTracker
 from .performance import RTFMetrics, EvaluationRateMetrics
-from .reporting import generate_report, save_report, format_metrics
-from .report_storage import save_timing_report, save_report
+from .reporting import generate_report, save_report, format_metrics, metrics_to_json
+from .report_storage import save_timing_report
 
 __all__ = [
     'MetricsCollector',
@@ -32,5 +32,6 @@ __all__ = [
     'generate_report',
     'save_report',
     'format_metrics',
-    'save_timing_report'
+    'save_timing_report',
+    'metrics_to_json'
 ]
