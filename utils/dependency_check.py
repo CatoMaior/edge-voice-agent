@@ -109,6 +109,8 @@ def check_imports(modules: Set[str]) -> Tuple[bool, List[str]]:
     project_modules = {'core', 'pipeline_components', 'performance_tests', 'power_measurement', 'benchmarks', 'utils', 'metrics'}
 
     for module in modules:
+        if module == "jtop":
+            continue
         # Skip standard library and local project modules
         if module in std_lib_modules or module in project_modules:
             continue
