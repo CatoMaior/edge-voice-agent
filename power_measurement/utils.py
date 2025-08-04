@@ -22,7 +22,7 @@ def is_jetson():
 # Conditionally import jtop
 if is_jetson():
     try:
-        from jtop import jtop
+        from jtop import jtop # type: ignore
     except ImportError:
         print("Warning: jtop not installed but running on Jetson. Falling back to ADC measurement.")
         jtop = None
