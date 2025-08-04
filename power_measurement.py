@@ -80,12 +80,12 @@ def main():
 
     # Measure transcription power consumption
     if not args.no_transcription:
+        os.environ["TOKENIZERS_PARALLELISM"] = "false"
         transcription_readings = measure_transcription_power()
         report['transcription'] = calculate_statistics(transcription_readings)
 
     # Measure synthesis power consumption
     if not args.no_synthesis:
-        os.environ["TOKENIZERS_PARALLELISM"] = "false"
         synthesis_readings = measure_synthesis_power()
         report['synthesis'] = calculate_statistics(synthesis_readings)
 
