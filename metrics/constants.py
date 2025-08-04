@@ -9,6 +9,9 @@ DEFAULT_PRECISION = {
     "eval_rate": 2,
     "power": 3,
     "time": 3,
+    "percentage": 2,
+    "accuracy": 4,
+    "adc_reading": 8,  # For ADC simulated output in adc_reader.py
 }
 
 # Default units for different metric types

@@ -5,6 +5,8 @@ Timing metrics collection.
 import time
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional, Any
+
+from metrics.constants import DEFAULT_PRECISION
 from .base import MetricsCollector, StatisticsResult
 
 class TimingMetrics(MetricsCollector):
@@ -156,16 +158,19 @@ class ConversationTimingTracker:
 
         report = ["Conversation Turn Timing Report", "=" * 35]
 
+        time_precision = DEFAULT_PRECISION.get("time", 2)
+        percentage_precision = DEFAULT_PRECISION.get("percentage", 1)
+
         for i, turn in enumerate(self.turns, 1):
             report.append(f"\nTurn {i}:")
-            report.append(f"  Total duration: {turn.total:.2f} seconds")
-            report.append(f"  Transcription: {turn.transcription.duration:.2f}s ({turn.transcription.percentage:.1f}%)")
-            report.append(f"  LLM Inference: {turn.llm_inference.duration:.2f}s ({turn.llm_inference.percentage:.1f}%)")
-            report.append(f"  Speech Synthesis: {turn.synthesis.duration:.2f}s ({turn.synthesis.percentage:.1f}%)")
+            report.append(f"  Total duration: {turn.total:.{time_precision}f} seconds")
+            report.append(f"  Transcription: {turn.transcription.duration:.{time_precision}f}s ({turn.transcription.percentage:.{percentage_precision}f}%)")
+            report.append(f"  LLM Inference: {turn.llm_inference.duration:.{time_precision}f}s ({turn.llm_inference.percentage:.{percentage_precision}f}%)")
+            report.append(f"  Speech Synthesis: {turn.synthesis.duration:.{time_precision}f}s ({turn.synthesis.percentage:.{percentage_precision}f}%)")
 
             # Add any extra phases
             for name, timing in turn.extra.items():
-                report.append(f"  {name.capitalize()}: {timing.duration:.2f}s ({timing.percentage:.1f}%)")
+                report.append(f"  {name.capitalize()}: {timing.duration:.{time_precision}f}s ({timing.percentage:.{percentage_precision}f}%)")
 
         # Add summary if more than one turn
         if len(self.turns) > 1:

@@ -18,6 +18,7 @@ from datasets import load_dataset
 from tqdm import tqdm
 import ollama
 from core.config import LLMConfig
+from metrics.constants import DEFAULT_PRECISION
 import argparse
 
 # Define constants
@@ -183,7 +184,8 @@ def evaluate_subject(subject, model_name, num_examples=None, log_file=None):
     # Log summary for this subject
     if log_file:
         log_file.write(f"Subject Summary: {subject}\n")
-        log_file.write(f"Accuracy: {accuracy:.4f} ({correct}/{total})\n\n")
+        accuracy_precision = DEFAULT_PRECISION.get("accuracy", 4)
+        log_file.write(f"Accuracy: {accuracy:.{accuracy_precision}f} ({correct}/{total})\n\n")
 
     return {
         "subject": subject,

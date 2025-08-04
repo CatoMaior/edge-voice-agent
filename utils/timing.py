@@ -5,6 +5,7 @@ Utility module for tracking timings of different phases in conversation turns.
 import time
 from typing import Dict, List
 from dataclasses import dataclass
+from metrics.constants import DEFAULT_PRECISION
 
 @dataclass
 class PhaseTiming:
@@ -94,12 +95,15 @@ class ConversationTimingTracker:
 
         report = ["Conversation Turn Timing Report", "=" * 35]
 
+        time_precision = DEFAULT_PRECISION.get("time", 3)
+        percentage_precision = DEFAULT_PRECISION.get("percentage", 1)
+
         for i, turn in enumerate(self.turns, 1):
             report.append(f"\nTurn {i}:")
-            report.append(f"  Total duration: {turn.total:.4f} seconds")
-            report.append(f"  Transcription: {turn.transcription.duration:.4f}s ({turn.transcription.percentage:.2f}%)")
-            report.append(f"  LLM Inference: {turn.llm_inference.duration:.4f}s ({turn.llm_inference.percentage:.2f}%)")
-            report.append(f"  Speech Synthesis: {turn.synthesis.duration:.4f}s ({turn.synthesis.percentage:.2f}%)")
+            report.append(f"  Total duration: {turn.total:.{time_precision}f} seconds")
+            report.append(f"  Transcription: {turn.transcription.duration:.{time_precision}f}s ({turn.transcription.percentage:.{percentage_precision}f}%)")
+            report.append(f"  LLM Inference: {turn.llm_inference.duration:.{time_precision}f}s ({turn.llm_inference.percentage:.{percentage_precision}f}%)")
+            report.append(f"  Speech Synthesis: {turn.synthesis.duration:.{time_precision}f}s ({turn.synthesis.percentage:.{percentage_precision}f}%)")
 
         # Add summary if more than one turn
         if len(self.turns) > 1:
@@ -109,9 +113,9 @@ class ConversationTimingTracker:
             avg_synth = sum(turn.synthesis.duration for turn in self.turns) / len(self.turns)
 
             report.append("\nSummary (Average):")
-            report.append(f"  Average turn duration: {avg_total:.4f} seconds")
-            report.append(f"  Average transcription: {avg_trans:.4f}s ({avg_trans/avg_total*100:.2f}%)")
-            report.append(f"  Average LLM inference: {avg_llm:.4f}s ({avg_llm/avg_total*100:.2f}%)")
-            report.append(f"  Average speech synthesis: {avg_synth:.4f}s ({avg_synth/avg_total*100:.2f}%)")
+            report.append(f"  Average turn duration: {avg_total:.{time_precision}f} seconds")
+            report.append(f"  Average transcription: {avg_trans:.{time_precision}f}s ({avg_trans/avg_total*100:.{percentage_precision}f}%)")
+            report.append(f"  Average LLM inference: {avg_llm:.{time_precision}f}s ({avg_llm/avg_total*100:.{percentage_precision}f}%)")
+            report.append(f"  Average speech synthesis: {avg_synth:.{time_precision}f}s ({avg_synth/avg_total*100:.{percentage_precision}f}%)")
 
         return "\n".join(report)

@@ -5,6 +5,7 @@ Utility functions for power measurement.
 import time
 import subprocess
 from metrics.base import MetricsCollector, StatisticsResult
+from metrics.constants import DEFAULT_PRECISION
 from .adc_reader import read_adc, parse_currents, parse_voltage
 
 # Check if running on Jetson (has "tegra" in uname output)
@@ -63,7 +64,8 @@ class PowerMetrics(MetricsCollector):
             while jetson.ok() and measurements < seconds:
                 power = jetson.power["tot"]["power"] / 1000
                 self.add_metric("power_consumption", power)
-                print(f"Power measurement (Jetson): {power:.3f} W")
+                power_precision = DEFAULT_PRECISION.get("power", 3)
+                print(f"Power measurement (Jetson): {power:.{power_precision}f} W")
                 measurements += 1
 
         return self.metrics.get("power_consumption", [])
