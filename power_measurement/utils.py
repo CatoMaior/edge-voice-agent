@@ -73,6 +73,7 @@ class PowerMetrics(MetricsCollector):
     def _measure_power_adc(self, seconds):
         """Measure power using ADC readings"""
         print("Using ADC for power measurement")
+        power_precision = DEFAULT_PRECISION.get("power", 3)
         for _ in range(seconds):
             time.sleep(1)
             lines = read_adc()
@@ -81,7 +82,7 @@ class PowerMetrics(MetricsCollector):
 
             power = sum(v * i for v, i in zip(voltages, currents))
             self.add_metric("power_consumption", power)
-            print(f"Power measurement: {power:.3f} W")
+            print(f"Power measurement: {power:.{power_precision}f} W")
 
         return self.metrics.get("power_consumption", [])
 

@@ -66,9 +66,10 @@ def print_report_summary(report_data):
         report_data (dict): Component power statistics
     """
     print("\nPower Consumption Report:")
+    precision = DEFAULT_PRECISION.get('power', 3)
     for component, stats in report_data.items():
-        print(f"{component.capitalize()} - Min: {stats['min']:.3f} W, Max: {stats['max']:.3f} W, "
-              f"Avg: {stats['avg']:.3f} W, Std Dev: {stats['std_dev']:.3f} W")
+        print(f"{component.capitalize()} - Min: {stats['min']:.{precision}f} W, Max: {stats['max']:.{precision}f} W, "
+              f"Avg: {stats['avg']:.{precision}f} W, Std Dev: {stats['std_dev']:.{precision}f} W")
 
 def save_power_report(report_data, filename=None):
     """
@@ -83,43 +84,3 @@ def save_power_report(report_data, filename=None):
     """
     report_text = generate_report_string(report_data)
     return save_report(report_text, base_dir="power_logs", filename=filename)
-    try:
-        # Get hostname
-        hostname = platform.node().lower()
-
-        # Create logs directory structure similar to performance logs
-        logs_base_dir = "power_logs"
-        logs_dir = os.path.join(logs_base_dir, hostname)
-        os.makedirs(logs_dir, exist_ok=True)
-
-        # Generate timestamp-based filename
-        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        if not filename:
-            filename = os.path.join(logs_dir, f"results_{timestamp}.txt")
-        else:
-            # If a filename is provided but no directory, put it in the proper directory
-            if os.path.dirname(filename) == '':
-                filename = os.path.join(logs_dir, filename)
-
-        # Generate report content
-        report_text = generate_report_string(report_data)
-
-        # Write to file
-        with open(filename, 'w') as f:
-            f.write(report_text)
-
-        # Create a symlink to the latest report
-        latest_link = os.path.join(logs_dir, "latest")
-        if os.path.exists(latest_link):
-            if os.path.islink(latest_link):
-                os.unlink(latest_link)
-            else:
-                os.remove(latest_link)  # In case it's a regular file
-
-        os.symlink(os.path.abspath(filename), latest_link)
-
-        print(f"Report saved in {logs_dir} directory")
-        return filename
-    except Exception as e:
-        print(f"Error saving report: {e}")
-        return None
