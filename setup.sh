@@ -67,8 +67,7 @@ print_help() {
 	echo "                                ollama-install  - Install the Ollama application."
 	echo "                                ollama-config   - Configure Ollama service and pull models."
 	echo "                                uv              - Install the UV tool."
-	echo "                                python-install  - Install Python using pyenv."
-	echo "                                python-config   - Configure the Python environment."
+	echo "                                python          - Install and configure Python using uv."
 	echo "  --exclude-parts=PARTS        Specify which parts to exclude (comma-separated)."
 	echo "  --help                       Display this help message."
 	exit 0
@@ -77,15 +76,12 @@ print_help() {
 OLLAMA_VERSION="0.6.5"
 PYTHON_VERSION="3.10"
 UV_VERSION="0.6.10"
-PYENV_GIT_TAG="97993fcc26999fb9f9d2172afd6914738df274d8"
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 OLLAMA_DIR=$SCRIPT_DIR/ollama
 OLLAMA_MODELS_DIR="$OLLAMA_DIR/models"
 UV_CACHE_DIR="$SCRIPT_DIR/.uv-cache"
-PYENV_ROOT="$SCRIPT_DIR/.pyenv"
-PYENV_EXECUTABLE="$PYENV_ROOT/libexec/pyenv"
-PYTHON_EXE="$PYENV_ROOT/versions/$PYTHON_VERSION/bin/python"
+UV_PYTHON_INSTALL_DIR="$SCRIPT_DIR/.uv-python"
 
 RUN_PARTS=""
 EXCLUDE_PARTS=""
@@ -174,19 +170,10 @@ if should_run_part "uv" && ! command -v uv &> /dev/null; then
 	sudo env UV_INSTALL_DIR="/usr/local/bin" /tmp/uv-installer.sh
 fi
 
-if should_run_part "python-install"; then
-	print_message "Installing Python..."
-	git clone https://github.com/pyenv/pyenv.git $PYENV_ROOT
-	cd $PYENV_ROOT
-	git checkout $PYENV_GIT_TAG
-	cd ..
-	PYENV_ROOT=$PYENV_ROOT $PYENV_EXECUTABLE install $PYTHON_VERSION
-fi
-
-if should_run_part "python-config"; then
+if should_run_part "python"; then
 	print_message "Configuring Python environment..."
 	mkdir -p "$UV_CACHE_DIR"
-	uv venv --python=$PYTHON_EXE
+	UV_PYTHON_INSTALL_DIR="$UV_PYTHON_INSTALL_DIR" uv venv --python=$PYTHON_VERSION
 	source .venv/bin/activate
 	if uname -a | grep -q "tegra"; then
 		print_message "Detected Jetson platform, using Jetson-specific requirements"
