@@ -1,7 +1,7 @@
 git+https://git@github.com/usefulsensors/moonshine.git@4a000427bd36a1c2c6d20a86c672dbd850b44c88#subdirectory=moonshine-onnx
 git+https://github.com/ollama/ollama-python.git@3eaa83781d29ddac43511c7e5d207cac5b89aead
 torch==2.6.0
-onnxruntime==1.21.0
+onnxruntime==1.20.0
 numpy==2.0.2
 sounddevice==0.5.1
 pyserial==3.5
@@ -10,4 +10,3 @@ numba==0.60
 piper-tts==1.2.0
 pyparsing==3.2.3
 psutil==7.0.0
-datasets==3.5.0
