@@ -5,6 +5,9 @@ including logging, audio processing, speech-to-text, LLM inference, and text-to-
 """
 from dataclasses import dataclass
 from typing import ClassVar, Dict
+import logging
+import sys
+import traceback
 
 
 @dataclass
@@ -163,12 +166,6 @@ class Config:
 
 
 if __name__ == "__main__":
-    import sys
-
-    if len(sys.argv) != 2:
-        print("Usage: python config.py <PARAMETER_NAME>")
-        sys.exit(1)
-
     parameter_name = sys.argv[1]
     try:
         # Try to find the parameter in the Config class structure
@@ -191,5 +188,6 @@ if __name__ == "__main__":
 
         print(parameter_value)
     except KeyError as e:
-        print(f"Error: {e}")
+        logging.error(f"Parameter not found: {str(e)}")
+        traceback.print_exc()
         sys.exit(1)

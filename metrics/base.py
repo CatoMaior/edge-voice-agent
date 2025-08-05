@@ -7,6 +7,9 @@ from dataclasses import dataclass
 from typing import Dict, List, Any, Optional, Union
 import statistics
 import contextlib
+import logging
+import traceback
+import sys
 
 @dataclass
 class StatisticsResult:
@@ -105,6 +108,10 @@ class MetricsCollector:
         start_time = time.time()
         try:
             yield
+        except Exception as e:
+            logging.error(f"Error measuring time for {metric_name}: {str(e)}")
+            traceback.print_exc()
+            sys.exit(1)
         finally:
             end_time = time.time()
             self.add_metric(metric_name, end_time - start_time)

@@ -4,6 +4,9 @@ import psutil
 import threading
 import time
 import json
+import logging
+import traceback
+import sys
 
 def parse_ollama_output(stderr_output):
     """
@@ -43,8 +46,9 @@ def run_ollama_command(model_input, model_name):
         stats = parse_ollama_output(result.stderr.strip())
         return stats
     except subprocess.CalledProcessError as e:
-        print(f"Error running command: {e}")
-        return {"error": e.stderr.strip()}
+        logging.error(f"Error running Ollama command with {model_name}: {str(e)}")
+        traceback.print_exc()
+        sys.exit(1)
 
 def get_ram_usage():
     """

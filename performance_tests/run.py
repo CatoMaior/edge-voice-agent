@@ -1,4 +1,7 @@
 import os
+import logging
+import traceback
+import sys
 from tqdm import tqdm
 from .evaluation_texts import texts
 from .transcription_test import TranscriptionTest
@@ -101,7 +104,9 @@ def run_performance_tests(run_transcription=True, run_synthesis=True, run_llm=Tr
                 try:
                     transcription_test.run_test(output_file)
                 except Exception as e:
-                    print(f"Error in transcription test for text {idx + 1}: {e}")
+                    logging.error(f"Error running transcription performance test: {str(e)}")
+                    traceback.print_exc()
+                    sys.exit(1)
 
         if run_llm:
             llm_test = next((t for t in test_runners if t.name == "llm_inference"), None)

@@ -9,6 +9,9 @@ from .config import Config
 from metrics.memory import MemoryMetrics
 from metrics.timing import TimingMetrics
 from metrics.performance import RTFMetrics
+import logging
+import traceback
+import sys
 
 class Synthesizer:
     def __init__(self, model_path: str):
@@ -31,9 +34,9 @@ class Synthesizer:
             self._initialized = True
             return True
         except Exception as e:
-            if hasattr(self, 'logger') and self.logger:
-                self.logger.error(f"Error initializing Piper: {e}")
-            return False
+            logging.error(f"Error initializing Synthesizer: {str(e)}")
+            traceback.print_exc()
+            sys.exit(1)
 
     def save_output(self, text: str, filename: str):
 

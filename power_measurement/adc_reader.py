@@ -4,6 +4,9 @@ Functions for reading ADC values from the Raspberry Pi PMIC.
 
 import subprocess
 import random
+import logging
+import traceback
+import sys
 
 def simulate_adc_output():
     """
@@ -62,9 +65,10 @@ def read_adc():
         result = subprocess.run(['vcgencmd', 'pmic_read_adc'],
                                 capture_output=True, text=True, check=True)
         return result.stdout.splitlines()
-    except (FileNotFoundError, subprocess.CalledProcessError, PermissionError):
-        print("vcgencmd not available or cannot be executed, using simulated ADC output.")
-        return simulate_adc_output()
+    except (FileNotFoundError, subprocess.CalledProcessError, PermissionError) as e:
+        logging.error(f"Error reading ADC: {str(e)}")
+        traceback.print_exc()
+        sys.exit(1)
 
 def parse_currents(lines):
     """

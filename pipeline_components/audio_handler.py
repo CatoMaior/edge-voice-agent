@@ -3,6 +3,9 @@ import numpy as np
 from queue import Queue
 from silero_vad import VADIterator, load_silero_vad
 from core import Config
+import logging
+import traceback
+import sys
 
 class AudioHandler:
     """Handles audio input operations (file loading and microphone recording)."""
@@ -34,8 +37,9 @@ class AudioHandler:
             wav = np.memmap(wav_file_path, dtype=np.int16, mode="r")
             return wav.astype(np.float32) / 32768.0
         except Exception as e:
-            self.logger.critical(f"Failed to read WAV file: {e}")
-            return None
+            logging.error(f"Error loading audio from {wav_file_path}: {str(e)}")
+            traceback.print_exc()
+            sys.exit(1)
 
     def record_from_microphone(self):
         """Record audio from the microphone using Voice Activity Detection."""

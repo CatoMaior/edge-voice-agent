@@ -4,6 +4,8 @@ import sys
 import re
 import fnmatch
 from typing import List, Set, Tuple
+import logging
+import traceback
 
 def parse_gitignore(gitignore_path: str) -> List[str]:
     """
@@ -93,7 +95,9 @@ def scan_imports_from_file(file_path: str) -> Set[str]:
                 imports.update(matches)
 
     except Exception as e:
-        print(f"Warning: Error scanning imports in {file_path}: {e}")
+        logging.error(f"Error scanning imports from file {file_path}: {str(e)}")
+        traceback.print_exc()
+        sys.exit(1)
 
     return imports
 

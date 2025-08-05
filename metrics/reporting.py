@@ -7,6 +7,9 @@ import datetime
 import platform
 from typing import Dict, List, Any, Union, Optional
 import json
+import logging
+import traceback
+import sys
 
 from .base import MetricsCollector, StatisticsResult
 from .constants import DEFAULT_PRECISION
@@ -152,8 +155,9 @@ def save_report(
 
         return filename
     except Exception as e:
-        print(f"Error saving report: {e}")
-        return ""
+        logging.error(f"Error saving report: {str(e)}")
+        traceback.print_exc()
+        sys.exit(1)
 
 def metrics_to_json(collectors: List[MetricsCollector]) -> str:
     """Convert metrics from collectors to JSON format.

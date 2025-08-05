@@ -8,6 +8,9 @@ import threading
 import subprocess
 import signal
 import psutil
+import logging
+import traceback
+import sys
 
 from .utils import measure_power
 from .constants import (
@@ -44,8 +47,9 @@ def transcribe(wav_file):
             print(f"Transcription error: {e}")
         transcription_running = False
     except Exception as e:
-        print(f"Failed to initialize transcriber: {e}")
-        transcription_running = False  # Make sure flag is False if initialization fails
+        logging.error(f"Error transcribing audio file {wav_file}: {str(e)}")
+        traceback.print_exc()
+        sys.exit(1)
 
 def synthesize(text):
     """

@@ -1,4 +1,7 @@
 import os
+import logging
+import sys
+import traceback
 from core.config import Config
 
 class SynthesisHandler:
@@ -21,8 +24,9 @@ class SynthesisHandler:
                 return False
             return True
         except Exception as e:
-            self.logger.error(f"Failed to save synthesized speech: {e}")
-            return False
+            logging.error(f"Error saving synthesis output to {filename}: {str(e)}")
+            traceback.print_exc()
+            sys.exit(1)
 
     def play_output(self, filename):
         """Play synthesized speech from a WAV file."""

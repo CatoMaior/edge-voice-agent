@@ -4,6 +4,9 @@ Memory usage metrics collection.
 
 import psutil
 import contextlib
+import logging
+import sys
+import traceback
 from typing import Optional
 from .base import MetricsCollector
 
@@ -38,6 +41,10 @@ class MemoryMetrics(MetricsCollector):
         before = self.process.memory_info().rss / (1024 * 1024)
         try:
             yield
+        except Exception as e:
+            logging.error(f"Error measuring memory usage for {metric_name}: {str(e)}")
+            traceback.print_exc()
+            sys.exit(1)
         finally:
             after = self.process.memory_info().rss / (1024 * 1024)
             self.add_metric(metric_name, after - before)

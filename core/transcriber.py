@@ -8,6 +8,8 @@ from .config import Config
 from metrics.memory import MemoryMetrics
 from metrics.timing import TimingMetrics
 from metrics.performance import RTFMetrics
+import logging
+import traceback
 
 class Transcriber:
 	def __init__(self, logger=None, model_name=None, return_stats=False):
@@ -17,8 +19,8 @@ class Transcriber:
 			self.model = MoonshineOnnxModel(model_name=model_name)
 			self.tokenizer = load_tokenizer()
 		except Exception as e:
-			if logger:
-				logger.error("Failed to initialize transcriber: %s", e)
+			logging.error(f"Error initializing Transcriber with model {model_name}: {str(e)}")
+			traceback.print_exc()
 			sys.exit(1)
 		self.logger = logger
 		self.return_stats = return_stats

@@ -1,4 +1,7 @@
 from core.transcriber import Transcriber
+import logging
+import sys
+import traceback
 
 class TranscriberHandler:
     """Handles transcription of audio data to text."""
@@ -18,5 +21,6 @@ class TranscriberHandler:
             transcribed = self.transcriber(audio_data)
             return transcribed if transcribed else ""
         except Exception as e:
-            self.logger.error(f"Transcription failed: {e}")
-            return ""
+            logging.error(f"Error in transcription: {str(e)}")
+            traceback.print_exc()
+            sys.exit(1)

@@ -3,6 +3,8 @@ import sys
 import os
 from datetime import datetime
 import numpy as np
+import logging
+import traceback
 
 from core.config import Config
 from core.config_utils import log_config
@@ -110,10 +112,12 @@ class Pipeline:
                     self._save_timing_report(timing_report)
 
         except KeyboardInterrupt:
-            self.logger.info("Pipeline interrupted by user.")
-            sys.exit(0)
+            logging.info("Pipeline interrupted by user")
+            traceback.print_exc()
+            sys.exit(1)
         except Exception as e:
-            self.logger.error(f"An unexpected error occurred: {e}")
+            logging.error(f"Error running pipeline: {str(e)}")
+            traceback.print_exc()
             sys.exit(1)
 
     def _log_message_history(self, messages, purpose=""):

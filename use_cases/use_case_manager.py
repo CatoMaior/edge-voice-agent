@@ -3,6 +3,9 @@
 import os
 import importlib
 from pathlib import Path
+import logging
+import traceback
+import sys
 
 class UseCaseManager:
     """Manager for loading use case-specific resources."""
@@ -63,9 +66,10 @@ class UseCaseManager:
             # Import the inputs module for the use case
             inputs_module = importlib.import_module(f"use_cases.{use_case}.inputs")
             return inputs_module.inputs
-        except (ImportError, AttributeError):
-            # Fall back to empty list if module or attribute doesn't exist
-            return []
+        except (ImportError, AttributeError) as e:
+            logging.error(f"Error importing use case {use_case}: {str(e)}")
+            traceback.print_exc()
+            sys.exit(1)
 
     def get_input_wav_path(self, use_case="general"):
         """Get the path to an input WAV file for a use case, rotating through available files.

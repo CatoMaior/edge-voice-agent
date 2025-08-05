@@ -4,6 +4,9 @@ Utility functions for power measurement.
 
 import time
 import subprocess
+import logging
+import traceback
+import sys
 from metrics.base import MetricsCollector, StatisticsResult
 from metrics.constants import DEFAULT_PRECISION
 from .adc_reader import read_adc, parse_currents, parse_voltage
@@ -16,8 +19,10 @@ def is_jetson():
         uname_output = subprocess.check_output(
             ["uname", "-a"]).decode("utf-8").lower()
         return "tegra" in uname_output
-    except Exception:
-        return False
+    except Exception as e:
+        logging.error(f"Error checking if system is Jetson: {str(e)}")
+        traceback.print_exc()
+        sys.exit(1)
 
 
 # Conditionally import jtop

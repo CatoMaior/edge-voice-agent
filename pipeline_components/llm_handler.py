@@ -1,6 +1,9 @@
 import os
 from ollama import chat, ResponseError, ListResponse
 import ollama
+import logging
+import traceback
+import sys
 
 class LLMHandler:
     """Handles interactions with Large Language Models."""
@@ -15,8 +18,9 @@ class LLMHandler:
             ollama.ps()
             return True
         except Exception as e:
-            self.logger.error(f"Ollama service error: {e}")
-            return False
+            logging.error(f"Error checking if Ollama is running: {str(e)}")
+            traceback.print_exc()
+            sys.exit(1)
 
     def list_models(self):
         """List available models in Ollama."""
