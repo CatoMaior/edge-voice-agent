@@ -2,7 +2,6 @@ import wave
 import os
 import json
 import numpy as np
-import sounddevice as sd
 import argparse
 import time
 from piper.voice import PiperVoice
@@ -65,6 +64,7 @@ class Synthesizer:
 
     def play_output(self, filename: str):
         try:
+            import sounddevice as sd
             with wave.open(filename, "rb") as wav_file:
                 audio_data = np.frombuffer(wav_file.readframes(wav_file.getnframes()), dtype=np.int16)
                 sd.play(audio_data, samplerate=wav_file.getframerate())
@@ -84,6 +84,7 @@ class Synthesizer:
                 # End timing synthesis phase
                 timing_tracker.end_phase("synthesis")
             audio = np.frombuffer(raw_audio, dtype=np.int16)
+            import sounddevice as sd
             sd.play(audio, samplerate=self.sample_rate)
             sd.wait()
             return True

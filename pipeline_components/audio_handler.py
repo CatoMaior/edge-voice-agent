@@ -1,9 +1,7 @@
 import os
 import numpy as np
-import sounddevice as sd
 from queue import Queue
 from silero_vad import VADIterator, load_silero_vad
-from sounddevice import InputStream
 from core import Config
 
 class AudioHandler:
@@ -42,6 +40,7 @@ class AudioHandler:
     def record_from_microphone(self):
         """Record audio from the microphone using Voice Activity Detection."""
         try:
+            from sounddevice import InputStream
             # Load VAD model
             vad_model = load_silero_vad(onnx=True)
             if vad_model is None:
@@ -119,6 +118,7 @@ class AudioHandler:
     def play_audio(self, audio_data):
         """Play audio data."""
         try:
+            import sounddevice as sd
             self.logger.debug("Playing back recorded audio.")
             sd.play(audio_data, samplerate=Config.AUDIO.SAMPLING_RATE)
             sd.wait()
