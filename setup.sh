@@ -69,6 +69,7 @@ print_help() {
 	echo "                                uv              - Install the UV tool."
 	echo "                                python-install  - Install Python using pyenv."
 	echo "                                python-config   - Configure the Python environment."
+	echo "  --exclude-parts=PARTS        Specify which parts to exclude (comma-separated)."
 	echo "  --help                       Display this help message."
 	exit 0
 }
@@ -87,10 +88,15 @@ PYENV_EXECUTABLE="$PYENV_ROOT/libexec/pyenv"
 PYTHON_EXE="$PYENV_ROOT/versions/$PYTHON_VERSION/bin/python"
 
 RUN_PARTS=""
+EXCLUDE_PARTS=""
 for arg in "$@"; do
 	case $arg in
 		--run-parts=*)
 			RUN_PARTS="${arg#*=}"
+			shift
+			;;
+		--exclude-parts=*)
+			EXCLUDE_PARTS="${arg#*=}"
 			shift
 			;;
 		--help)
@@ -104,7 +110,13 @@ for arg in "$@"; do
 done
 
 should_run_part() {
-	[[ -z "$RUN_PARTS" || "$RUN_PARTS" == *"$1"* ]]
+	local part="$1"
+	# Check if part is explicitly excluded
+	if [[ -n "$EXCLUDE_PARTS" && "$EXCLUDE_PARTS" == *"$part"* ]]; then
+		return 1
+	fi
+	# Check if part should be included (either no filter or explicitly included)
+	[[ -z "$RUN_PARTS" || "$RUN_PARTS" == *"$part"* ]]
 }
 
 print_message "Requesting sudo access..."
