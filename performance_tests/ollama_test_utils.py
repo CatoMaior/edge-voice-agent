@@ -1,5 +1,6 @@
 import re
 import subprocess
+import numpy as np
 import psutil
 import threading
 import time
@@ -57,7 +58,7 @@ def get_ram_usage():
     Uses different methods depending on platform (Jetson vs non-Jetson).
 
     Returns:
-        float: The maximum RAM usage in MB during the process execution.
+        float: The average RAM usage in MB during the process execution.
     """
     if is_jetson():
         # TODO: Implement Jetson-specific RAM usage monitoring using jetson-stats
@@ -67,24 +68,21 @@ def get_ram_usage():
     else:
         # Original implementation for non-Jetson platforms
         process_name = "ollama"
-        max_ram_usage = 0
+        ram_usages = []
         while not chat_completed:
+            ram_usage = 0
             for proc in psutil.process_iter(['name', 'cmdline', 'pid']):
-                ram_usage = 0
-                if proc.info['name'] != process_name:
+                if proc.info['name'].lower() != process_name:
                     continue
                 try:
-                    cmd = proc.info['cmdline']
-                    if proc.info['name'].lower() == "ollama" and ("serve" in cmd or "runner" in cmd):
-                        p = psutil.Process(proc.info['pid'])
-                        mem_rss = p.memory_info().rss / (1024 ** 2)
-                        ram_usage += mem_rss
+                    p = psutil.Process(proc.info['pid'])
+                    mem_rss = p.memory_info().rss / (1024 ** 2)
+                    ram_usage += mem_rss
                 except (psutil.NoSuchProcess, psutil.AccessDenied):
                     continue
-                if ram_usage > max_ram_usage:
-                    max_ram_usage = ram_usage
+            ram_usages.append(ram_usage)
             time.sleep(1)
-        return round(max_ram_usage, 2)
+        return round(np.average(ram_usages), 2)
 
 def get_jetson_ram_usage():
     """
