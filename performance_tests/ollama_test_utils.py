@@ -7,6 +7,7 @@ import json
 import logging
 import traceback
 import sys
+from utils import is_jetson
 
 def parse_ollama_output(stderr_output):
     """
@@ -53,29 +54,50 @@ def run_ollama_command(model_input, model_name):
 def get_ram_usage():
     """
     Monitors the RAM usage of LLM inference with ollama.
+    Uses different methods depending on platform (Jetson vs non-Jetson).
 
     Returns:
         float: The maximum RAM usage in MB during the process execution.
     """
-    process_name = "ollama"
-    max_ram_usage = 0
-    while not chat_completed:
-        for proc in psutil.process_iter(['name', 'cmdline', 'pid']):
-            ram_usage = 0
-            if proc.info['name'] != process_name:
-                continue
-            try:
-                cmd = proc.info['cmdline']
-                if proc.info['name'].lower() == "ollama" and ("serve" in cmd or "runner" in cmd):
-                    p = psutil.Process(proc.info['pid'])
-                    mem_rss = p.memory_info().rss / (1024 ** 2)
-                    ram_usage += mem_rss
-            except (psutil.NoSuchProcess, psutil.AccessDenied):
-                continue
-            if ram_usage > max_ram_usage:
-                max_ram_usage = ram_usage
-        time.sleep(1)
-    return round(max_ram_usage, 2)
+    if is_jetson():
+        # TODO: Implement Jetson-specific RAM usage monitoring using jetson-stats
+        # This will be implemented later
+        logging.info("Detected Jetson platform - using placeholder RAM monitoring")
+        return get_jetson_ram_usage()
+    else:
+        # Original implementation for non-Jetson platforms
+        process_name = "ollama"
+        max_ram_usage = 0
+        while not chat_completed:
+            for proc in psutil.process_iter(['name', 'cmdline', 'pid']):
+                ram_usage = 0
+                if proc.info['name'] != process_name:
+                    continue
+                try:
+                    cmd = proc.info['cmdline']
+                    if proc.info['name'].lower() == "ollama" and ("serve" in cmd or "runner" in cmd):
+                        p = psutil.Process(proc.info['pid'])
+                        mem_rss = p.memory_info().rss / (1024 ** 2)
+                        ram_usage += mem_rss
+                except (psutil.NoSuchProcess, psutil.AccessDenied):
+                    continue
+                if ram_usage > max_ram_usage:
+                    max_ram_usage = ram_usage
+            time.sleep(1)
+        return round(max_ram_usage, 2)
+
+def get_jetson_ram_usage():
+    """
+    Monitors RAM usage on Jetson platforms using jetson-stats.
+    This is a placeholder function that will be implemented later.
+
+    Returns:
+        float: The maximum RAM usage in MB during the process execution.
+    """
+    # TODO: Implement proper Jetson RAM monitoring using jetson-stats library
+    # For now, return a placeholder value
+    logging.warning("Jetson RAM monitoring not yet implemented")
+    return 0.0
 
 def get_stats(model_name, dry_run=False):
     """

@@ -10,20 +10,7 @@ import sys
 from metrics.base import MetricsCollector, StatisticsResult
 from metrics.constants import DEFAULT_PRECISION
 from .adc_reader import read_adc, parse_currents, parse_voltage
-
-# Check if running on Jetson (has "tegra" in uname output)
-
-
-def is_jetson():
-    try:
-        uname_output = subprocess.check_output(
-            ["uname", "-a"]).decode("utf-8").lower()
-        return "tegra" in uname_output
-    except Exception as e:
-        logging.error(f"Error checking if system is Jetson: {str(e)}")
-        traceback.print_exc()
-        sys.exit(1)
-
+from utils.platform_utils import is_jetson
 
 # Conditionally import jtop
 if is_jetson():
