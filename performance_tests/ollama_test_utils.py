@@ -87,15 +87,24 @@ def get_ram_usage():
 def get_jetson_ram_usage():
     """
     Monitors RAM usage on Jetson platforms using jetson-stats.
-    This is a placeholder function that will be implemented later.
 
     Returns:
-        float: The maximum RAM usage in MB during the process execution.
+        float: The average RAM usage in MB during the process execution.
     """
-    # TODO: Implement proper Jetson RAM monitoring using jetson-stats library
-    # For now, return a placeholder value
-    logging.warning("Jetson RAM monitoring not yet implemented")
-    return 0.0
+    from jtop import jtop  # type: ignore
+    process_name = "ollama"
+    ram_usages = []
+    with jtop() as jetson:
+        while not chat_completed and jetson.ok():
+            ram_usage = 0
+            for measurement in jetson.processes:
+                if measurement[9] == process_name:
+                    ram_usage += measurement[7]
+                    ram_usage += measurement[8]
+                if ram_usage != 0:
+                    ram_usages.append(ram_usage / 1000)
+    return round(np.average(ram_usages), 2)
+
 
 def get_stats(model_name, dry_run=False):
     """
