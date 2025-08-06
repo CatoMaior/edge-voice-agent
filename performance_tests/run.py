@@ -19,6 +19,7 @@ def run_performance_tests(run_transcription=True, run_synthesis=True, run_llm=Tr
     if run_synthesis:
         test_runners.append(SynthesisTest())
     if run_transcription:
+        os.environ["TOKENIZERS_PARALLELISM"] = "false"
         test_runners.append(TranscriptionTest())
     if run_llm:
         test_runners.append(LLMInferenceTest(Config.LLM.MODEL))
