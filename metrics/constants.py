@@ -5,8 +5,8 @@ Constants used by the metrics package.
 # Default precision for different metric types when formatting
 DEFAULT_PRECISION = {
     "ram_usage_mb": 2,
-    "rtf": 3,
-    "eval_rate": 2,
+    "rtf": 4,
+    "eval_rate": 10,
     "power": 3,
     "time": 3,
     "percentage": 2,
