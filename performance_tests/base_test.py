@@ -49,28 +49,14 @@ class PerformanceTest(ABC):
         # Convert to legacy format for backward compatibility
         results = {}
 
-        # Handle RAM usage specially as it's expected in the legacy format
-        if "ram_usages" in self.metrics:
-            ram_stats = self.main_collector.get_statistics("ram_usages") or StatisticsResult(0, 0, 0, 0)
-            results["ram_usage"] = {
-                "min": ram_stats.min,
-                "max": ram_stats.max,
-                "avg": ram_stats.avg,
-                "std": ram_stats.std_dev
-            }
-
         # Handle other metrics
         for metric_name, values in self.metrics.items():
-            if metric_name != "ram_usages" and values:
                 if metric_name == "rtf_values":
                     base_name = "rtf"
-                elif metric_name == "eval_rates":
-                    base_name = "eval_rate"
                 else:
                     base_name = metric_name.rstrip("s")
 
                 stats = self.main_collector.get_statistics(metric_name) or StatisticsResult(0, 0, 0, 0)
-                precision = DEFAULT_PRECISION[base_name]
 
                 results[base_name] = {
                     "min": stats.min,
