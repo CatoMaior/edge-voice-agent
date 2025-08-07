@@ -17,7 +17,7 @@ DEFAULT_PRECISION = {
 DEFAULT_UNITS = {
     "ram_usage_mb": "MB",
     "rtf": "",
-    "eval_rate": "token/s",
+    "eval_rate": "tokens/s",
     "power": "W",
     "time": "s",
 }
