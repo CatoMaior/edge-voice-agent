@@ -10,10 +10,11 @@ import sys
 from metrics.base import MetricsCollector, StatisticsResult
 from metrics.constants import DEFAULT_PRECISION
 from .adc_reader import read_adc, parse_currents, parse_voltage
-from utils.platform_utils import is_jetson
+from utils.platform_utils import get_platform_type, is_jetson, is_mp2
 
-# Conditionally import jtop
-if is_jetson():
+# Conditionally import jtop based on platform
+platform = get_platform_type()
+if platform == "jetson":
     try:
         from jtop import jtop # type: ignore
     except ImportError:

@@ -8,7 +8,7 @@ import json
 import logging
 import traceback
 import sys
-from utils import is_jetson
+from utils import get_platform_type, is_jetson, is_mp2
 
 def parse_ollama_output(stderr_output):
     """
@@ -55,34 +55,24 @@ def run_ollama_command(model_input, model_name):
 def get_ram_usage():
     """
     Monitors the RAM usage of LLM inference with ollama.
-    Uses different methods depending on platform (Jetson vs non-Jetson).
+    Uses different methods depending on platform (Jetson vs MP2 vs generic).
 
     Returns:
         float: The average RAM usage in MB during the process execution.
     """
-    if is_jetson():
-        # TODO: Implement Jetson-specific RAM usage monitoring using jetson-stats
-        # This will be implemented later
-        logging.info("Detected Jetson platform - using placeholder RAM monitoring")
+    platform = get_platform_type()
+    if platform == "jetson":
+        # Jetson-specific RAM usage monitoring using jetson-stats
+        logging.info("Detected Jetson platform - using Jetson RAM monitoring")
         return get_jetson_ram_usage()
+    elif platform == "mp2":
+        # MP2-specific RAM usage monitoring
+        logging.info("Detected MP2 platform - using MP2 RAM monitoring")
+        return get_mp2_ram_usage()
     else:
-        # Original implementation for non-Jetson platforms
-        process_name = "ollama"
-        ram_usages = []
-        while not chat_completed:
-            ram_usage = 0
-            for proc in psutil.process_iter(['name', 'cmdline', 'pid']):
-                if proc.info['name'].lower() != process_name:
-                    continue
-                try:
-                    p = psutil.Process(proc.info['pid'])
-                    mem_rss = p.memory_info().rss / (1024 ** 2)
-                    ram_usage += mem_rss
-                except (psutil.NoSuchProcess, psutil.AccessDenied):
-                    continue
-            ram_usages.append(ram_usage)
-            time.sleep(1)
-        return round(np.average(ram_usages), 2)
+        # Generic RAM usage monitoring
+        logging.info("Detected generic platform - using generic RAM monitoring")
+        return get_generic_ram_usage()
 
 def get_jetson_ram_usage():
     """
@@ -103,8 +93,42 @@ def get_jetson_ram_usage():
                     ram_usage += measurement[8]
                 if ram_usage != 0:
                     ram_usages.append(ram_usage / 1000)
-    return round(np.average(ram_usages), 2)
+    return round(np.average(ram_usages), 2) if ram_usages else 0.0
 
+def get_mp2_ram_usage():
+    """
+    Monitors RAM usage on MP2 platforms.
+
+    Returns:
+        float: The average RAM usage in MB during the process execution.
+    """
+    # TODO: Implement proper MP2 RAM monitoring
+    logging.warning("MP2 RAM monitoring not yet implemented. Using generic method instead.")
+    return get_generic_ram_usage()
+
+def get_generic_ram_usage():
+    """
+    Monitors RAM usage on generic platforms.
+
+    Returns:
+        float: The average RAM usage in MB during the process execution.
+    """
+    process_name = "ollama"
+    ram_usages = []
+    while not chat_completed:
+        ram_usage = 0
+        for proc in psutil.process_iter(['name', 'cmdline', 'pid']):
+            if proc.info['name'].lower() != process_name:
+                continue
+            try:
+                p = psutil.Process(proc.info['pid'])
+                mem_rss = p.memory_info().rss / (1024 ** 2)
+                ram_usage += mem_rss
+            except (psutil.NoSuchProcess, psutil.AccessDenied):
+                continue
+        ram_usages.append(ram_usage)
+        time.sleep(1)
+        return round(np.average(ram_usages), 2)
 
 def get_stats(model_name, dry_run=False):
     """
