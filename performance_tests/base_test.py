@@ -70,7 +70,7 @@ class PerformanceTest(ABC):
                     base_name = metric_name.rstrip("s")
 
                 stats = self.main_collector.get_statistics(metric_name) or StatisticsResult(0, 0, 0, 0)
-                precision = DEFAULT_PRECISION.get(base_name, 2)
+                precision = DEFAULT_PRECISION[base_name]
 
                 results[base_name] = {
                     "min": stats.min,

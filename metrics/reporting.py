@@ -34,7 +34,7 @@ def format_metrics(metrics_collector: MetricsCollector, include_header: bool = T
         display_name = metric_name.replace('_', ' ').capitalize()
 
         # Determine precision and unit
-        precision = DEFAULT_PRECISION.get(metric_name, 2)
+        precision = DEFAULT_PRECISION[metric_name]
         unit = stats.unit if stats.unit else get_default_unit(metric_name)
         unit_suffix = f" {unit}" if unit else ""
 
@@ -101,10 +101,10 @@ def generate_report(
 
     # Generate the text report
     text_report = "\n".join(report_lines)
-    
+
     # Generate the JSON report
     json_report = metrics_to_json(collectors)
-    
+
     return (text_report, json_report)
 
 def save_report(

@@ -24,7 +24,7 @@ def format_metric(component_name, stats):
     for key, value in stats.items():
         # Format each statistic as a simple key-value pair
         formatted_key = key.replace('_', ' ').capitalize()
-        precision = DEFAULT_PRECISION.get('power', 3)
+        precision = DEFAULT_PRECISION["power"]
         result += f"  {formatted_key}: {value:.{precision}} W\n"
 
     return result
@@ -66,7 +66,7 @@ def print_report_summary(report_data):
         report_data (dict): Component power statistics
     """
     print("\nPower Consumption Report:")
-    precision = DEFAULT_PRECISION.get('power', 3)
+    precision = DEFAULT_PRECISION["power"]
     for component, stats in report_data.items():
         print(f"{component.capitalize()} - Min: {stats['min']:.{precision}f} W, Max: {stats['max']:.{precision}f} W, "
               f"Avg: {stats['avg']:.{precision}f} W, Std Dev: {stats['std_dev']:.{precision}f} W")

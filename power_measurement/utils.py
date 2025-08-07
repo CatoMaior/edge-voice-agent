@@ -57,7 +57,7 @@ class PowerMetrics(MetricsCollector):
             while jetson.ok() and measurements < seconds:
                 power = jetson.power["tot"]["power"] / 1000
                 self.add_metric("power_consumption", power)
-                power_precision = DEFAULT_PRECISION.get("power", 3)
+                power_precision = DEFAULT_PRECISION["power"]
                 print(f"Power measurement (Jetson): {power:.{power_precision}f} W")
                 measurements += 1
 
@@ -66,7 +66,7 @@ class PowerMetrics(MetricsCollector):
     def _measure_power_adc(self, seconds):
         """Measure power using ADC readings"""
         print("Using ADC for power measurement")
-        power_precision = DEFAULT_PRECISION.get("power", 3)
+        power_precision = DEFAULT_PRECISION["power"]
         for _ in range(seconds):
             time.sleep(1)
             lines = read_adc()

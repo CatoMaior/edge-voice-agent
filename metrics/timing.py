@@ -158,8 +158,8 @@ class ConversationTimingTracker:
 
         report = ["Conversation Turn Timing Report", "=" * 35]
 
-        time_precision = DEFAULT_PRECISION.get("time", 2)
-        percentage_precision = DEFAULT_PRECISION.get("percentage", 1)
+        time_precision = DEFAULT_PRECISION["time"]
+        percentage_precision = DEFAULT_PRECISION["percentage"]
 
         for i, turn in enumerate(self.turns, 1):
             report.append(f"\nTurn {i}:")
