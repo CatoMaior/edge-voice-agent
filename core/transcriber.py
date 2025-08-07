@@ -47,7 +47,7 @@ class Transcriber:
 			if self.return_stats:
 				ram_usage = self.memory_metrics.get_statistics("ram_usage_mb").max
 				rtf = self.rtf_metrics.get_statistics("rtf").max if "rtf" in self.rtf_metrics.metrics else 0.0
-				return transcription, round(ram_usage, 2), round(rtf, 3)
+				return transcription, ram_usage, rtf
 			return transcription
 		except Exception as e:
 			if self.logger:

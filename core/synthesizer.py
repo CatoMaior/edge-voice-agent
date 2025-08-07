@@ -56,8 +56,8 @@ class Synthesizer:
             ram_usage = self.memory_metrics.get_statistics("ram_usage_mb").max
 
             return {
-                "ram_usage_mb": round(ram_usage, 2),
-                "real_time_factor": round(rtf, 3),
+                "ram_usage_mb": ram_usage,
+                "real_time_factor": rtf,
                 "output_file": filename
             }
         except Exception as e:

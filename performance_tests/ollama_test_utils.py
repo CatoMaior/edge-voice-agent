@@ -93,7 +93,7 @@ def get_jetson_ram_usage():
                     ram_usage += measurement[8]
                 if ram_usage != 0:
                     ram_usages.append(ram_usage / 1000)
-    return round(np.average(ram_usages), 2) if ram_usages else 0.0
+    return np.average(ram_usages) if ram_usages else 0.0
 
 def get_mp2_ram_usage():
     """
@@ -128,7 +128,7 @@ def get_generic_ram_usage():
                 continue
         ram_usages.append(ram_usage)
         time.sleep(1)
-        return round(np.average(ram_usages), 2)
+        return np.average(ram_usages) if ram_usages else 0.0
 
 def get_stats(model_name, dry_run=False):
     """
