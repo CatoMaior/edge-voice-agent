@@ -2,6 +2,7 @@ __pycache__/
 .venv/
 .uv-cache/
 .uv-python/
+bookmark.txt
 ollama/
 wav_outputs/
 wav_performance_tests/
