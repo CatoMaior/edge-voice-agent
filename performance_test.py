@@ -35,7 +35,7 @@ if __name__ == "__main__":
         run_synthesis=not args.no_synthesis,
         run_llm=not args.no_llm,
         should_save_results=args.save,
-        test_cases=1
+        test_cases=args.test_cases
     )
 
     # If --save wasn't used, ask the user if they want to save results
