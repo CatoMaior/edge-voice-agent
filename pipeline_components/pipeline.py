@@ -15,6 +15,7 @@ from .transcriber_handler import TranscriberHandler
 from .llm_handler import LLMHandler
 from .synthesis_handler import SynthesisHandler
 from utils.timing import ConversationTimingTracker
+from use_cases.use_case_manager import UseCaseManager
 
 
 class Pipeline:
@@ -42,6 +43,7 @@ class Pipeline:
         self.transcriber = TranscriberHandler(self.logger)
         self.llm = LLMHandler(self.logger)
         self.synthesis = SynthesisHandler(self.logger)
+        self.use_case_manager = UseCaseManager()  # Add UseCaseManager instance
         self.use_case = None
         self.conversation_history = []  # Store the conversation history
 
@@ -383,13 +385,9 @@ class Pipeline:
             self.logger.critical(f"Could not obtain model {Config.LLM.MODEL}.")
             sys.exit(1)
 
-        # Use the already selected use case
-        if self.use_case == "thermostat":
-            system_prompt = Config.LLM.THERMOSTAT_SYSPROMPT
-            self.logger.info("Using smart thermostat system prompt.")
-        else:  # Default/agnostic case
-            system_prompt = Config.LLM.SYSPROMPT
-            self.logger.info("Using default system prompt.")
+        # Get system prompt from use case manager
+        system_prompt = self.use_case_manager.get_system_prompt(self.use_case)
+        self.logger.info(f"Using system prompt for use case: {self.use_case}")
 
         self.conversation_history = [
             {"role": "system", "content": system_prompt},
@@ -506,5 +504,7 @@ class Pipeline:
             self.logger.info(f"Timing report saved to: {filepath}")
 
         except Exception as e:
+            self.logger.error(f"Error saving timing report: {e}")
+            print(f"Error saving timing report: {e}")
             self.logger.error(f"Error saving timing report: {e}")
             print(f"Error saving timing report: {e}")

@@ -71,6 +71,24 @@ class UseCaseManager:
             traceback.print_exc()
             sys.exit(1)
 
+    def get_system_prompt(self, use_case="general"):
+        """Get the system prompt for the specified use case.
+
+        Args:
+            use_case: Name of the use case (corresponds to a subdirectory)
+
+        Returns:
+            The system prompt for the specified use case
+        """
+        try:
+            # Import the prompts module for the use case
+            prompts_module = importlib.import_module(f"use_cases.{use_case}.prompt")
+            return prompts_module.SYSTEM_PROMPT
+        except (ImportError, AttributeError) as e:
+            logging.error(f"Error importing system prompt for use case {use_case}: {str(e)}")
+            traceback.print_exc()
+            return "Default system prompt: How can I assist you today?"
+
     def get_input_wav_path(self, use_case="general"):
         """Get the path to an input WAV file for a use case, rotating through available files.
 
