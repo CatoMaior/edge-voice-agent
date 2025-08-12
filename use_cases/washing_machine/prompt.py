@@ -18,6 +18,7 @@ PART 1 - ACTION PLAN:
 
 PART 2 - USER RESPONSE:
 - Short, friendly summary of when clothes will be ready to hang out to dry.
+- No placeholders
 - No steps, no formatting, no emojis.
 
 Rules:
