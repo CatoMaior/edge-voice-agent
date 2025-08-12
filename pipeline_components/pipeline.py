@@ -441,7 +441,7 @@ class Pipeline:
 
         # For thermostat use case, extract only the user response part
         synthesis_text = llm_output
-        if self.use_case == "thermostat":
+        if self.use_case != "general":
             try:
                 # Look for the user response section
                 if "USER RESPONSE:" in llm_output:
