@@ -4,7 +4,7 @@ import argparse
 
 inputs = [
     "I loaded the washing machine for a delicate cycle. Start it at the best time",
-    "I need this clothes to be ready and dry by 6 PM",
+    "I need this clothes to be ready and dry by 3 PM",
     "All good, proceed, I'll get the clothes when they are ready",
 ]
 
