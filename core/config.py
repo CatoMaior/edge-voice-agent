@@ -126,7 +126,8 @@ class UseCaseConfig:
         if self.AVAILABLE_USE_CASES is None:
             self.AVAILABLE_USE_CASES = {
                 "general": "General Assistant",
-                "thermostat": "Smart Thermostat Agent"
+                "thermostat": "Smart Thermostat Agent",
+                "washing_machine": "Smart Washing Machine Agent"
             }
 
 

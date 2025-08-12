@@ -48,7 +48,7 @@ Examples:
 
     # Use case selection
     parser.add_argument("-u", "--use-case", type=str, metavar="CASE",
-                        help="Specify the use case for the pipeline ('general' or 'thermostat')")
+                        help="Specify the use case for the pipeline ('general', 'thermostat' or 'washing_machine')")
 
     # Input mode options
     mode_group.add_argument("-m", "--mode", choices=["audio", "text"],
