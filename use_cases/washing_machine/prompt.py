@@ -8,7 +8,7 @@ PART 2 - USER RESPONSE
 
 PART 1 - INSTRUCTIONS:
 - Give a numbered list of actions.
-- You can use: (1) water price API, (2) electricity price API, (3) PV production API, (4) weather forecast API.
+- You can use: water price API, electricity price API, PV production API, weather forecast API.
 - On new info:
   - Keep previous steps unless a direct conflict.
   - If conflict: change only what is needed.
