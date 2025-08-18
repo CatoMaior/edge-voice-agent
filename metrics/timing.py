@@ -1,58 +1,12 @@
 """
-Timing metrics collection.
+Timing metrics collection for conversation turns.
 """
 
 import time
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional
 
 from metrics.constants import DEFAULT_PRECISION
-from .base import MetricsCollector, StatisticsResult
-
-class TimingMetrics(MetricsCollector):
-    """Collects timing metrics for components."""
-
-    def __init__(self):
-        """Initialize timing metrics collector."""
-        super().__init__("timing", "Execution timing metrics")
-        self.current_timers: Dict[str, float] = {}
-
-    def start_timer(self, timer_name: str):
-        """Start a named timer.
-
-        Args:
-            timer_name: Name of the timer
-        """
-        self.current_timers[timer_name] = time.time()
-
-    def stop_timer(self, timer_name: str) -> Optional[float]:
-        """Stop a named timer and record the duration.
-
-        Args:
-            timer_name: Name of the timer
-
-        Returns:
-            Duration in seconds or None if timer not found
-        """
-        if timer_name not in self.current_timers:
-            return None
-
-        start_time = self.current_timers.pop(timer_name)
-        duration = time.time() - start_time
-        self.add_metric(timer_name, duration)
-        return duration
-
-    def get_timer_statistics(self, timer_name: str) -> Optional[StatisticsResult]:
-        """Get statistics for a specific timer.
-
-        Args:
-            timer_name: Name of the timer
-
-        Returns:
-            StatisticsResult if timer exists, None otherwise
-        """
-        return self.get_statistics(timer_name, "s")
-
 
 @dataclass
 class PhaseTiming:
@@ -143,6 +97,45 @@ class ConversationTimingTracker:
 
         # Reset current turn
         self.current_turn = {}
+
+    def _has_timing_data(self) -> bool:
+        """Check if there is any timing data for the current turn."""
+        return any(key.endswith("_duration") for key in self.current_turn.keys())
+
+    def generate_report(self) -> str:
+        """Generate a formatted timing report for all conversation turns."""
+        if not self.audio_mode:
+            return "Timing report is only available in audio interaction mode."
+
+        if not self.turns:
+            return "No timing data available."
+
+        report = ["Conversation Turn Timing Report", "=" * 35]
+
+        time_precision = 3
+        percentage_precision = 2
+
+        for i, turn in enumerate(self.turns, 1):
+            report.append(f"\nTurn {i}:")
+            report.append(f"  Total duration: {turn.total:.{time_precision}f} seconds")
+            report.append(f"  Transcription: {turn.transcription.duration:.{time_precision}f}s ({turn.transcription.percentage:.{percentage_precision}f}%)")
+            report.append(f"  LLM Inference: {turn.llm_inference.duration:.{time_precision}f}s ({turn.llm_inference.percentage:.{percentage_precision}f}%)")
+            report.append(f"  Speech Synthesis: {turn.synthesis.duration:.{time_precision}f}s ({turn.synthesis.percentage:.{percentage_precision}f}%)")
+
+        # Add summary if more than one turn
+        if len(self.turns) > 1:
+            avg_total = sum(turn.total for turn in self.turns) / len(self.turns)
+            avg_trans = sum(turn.transcription.duration for turn in self.turns) / len(self.turns)
+            avg_llm = sum(turn.llm_inference.duration for turn in self.turns) / len(self.turns)
+            avg_synth = sum(turn.synthesis.duration for turn in self.turns) / len(self.turns)
+
+            report.append("\nSummary (Average):")
+            report.append(f"  Average turn duration: {avg_total:.{time_precision}f} seconds")
+            report.append(f"  Average transcription: {avg_trans:.{time_precision}f}s ({avg_trans/avg_total*100:.{percentage_precision}f}%)")
+            report.append(f"  Average LLM inference: {avg_llm:.{time_precision}f}s ({avg_llm/avg_total*100:.{percentage_precision}f}%)")
+            report.append(f"  Average speech synthesis: {avg_synth:.{time_precision}f}s ({avg_synth/avg_total*100:.{percentage_precision}f}%)")
+
+        return "\n".join(report)
 
     def _has_timing_data(self) -> bool:
         """Check if there is any timing data for the current turn."""

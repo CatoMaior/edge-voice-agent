@@ -6,9 +6,6 @@ import argparse
 import time
 from piper.voice import PiperVoice
 from .config import Config
-from metrics.memory import MemoryMetrics
-from metrics.timing import TimingMetrics
-from metrics.performance import RTFMetrics
 import logging
 import traceback
 import sys
@@ -18,9 +15,6 @@ class Synthesizer:
         self.model_path = model_path
         self.voice = None
         self.sample_rate = 16000  # Default sample rate
-        self.memory_metrics = MemoryMetrics()
-        self.timing_metrics = TimingMetrics()
-        self.rtf_metrics = RTFMetrics()
         self._initialize()
 
     def _initialize(self):
@@ -39,25 +33,13 @@ class Synthesizer:
             sys.exit(1)
 
     def save_output(self, text: str, filename: str):
-
         try:
             os.makedirs(os.path.dirname(filename), exist_ok=True)
 
-            with self.memory_metrics.measure_usage("ram_usage_mb"):
-                with self.timing_metrics.measure_time("synthesis_time"):
-                    with wave.open(filename, "w") as wav_file:
-                        self.voice.synthesize(text, wav_file)
-
-            # Calculate RTF
-            audio_duration = self.calculate_audio_duration(filename)
-            synthesis_time = self.timing_metrics.get_statistics("synthesis_time").max
-            rtf = self.rtf_metrics.record_rtf(synthesis_time, audio_duration)
-
-            ram_usage = self.memory_metrics.get_statistics("ram_usage_mb").max
+            with wave.open(filename, "w") as wav_file:
+                self.voice.synthesize(text, wav_file)
 
             return {
-                "ram_usage_mb": ram_usage,
-                "real_time_factor": rtf,
                 "output_file": filename
             }
         except Exception as e:
@@ -77,7 +59,6 @@ class Synthesizer:
                 self.logger.error(f"Error playing audio: {e}")
 
     def play_raw_output(self, text: str, timing_tracker=None):
-
         try:
             if timing_tracker:
                 # Begin timing synthesis phase
@@ -96,16 +77,12 @@ class Synthesizer:
                 self.logger.error(f"Error in raw audio playback: {e}")
             return False
 
-    def calculate_audio_duration(self, file_path: str) -> float:
-        with wave.open(file_path, "rb") as wav_file:
-            return wav_file.getnframes() / wav_file.getframerate()
-
 def get_stats(text: str, output_file: str) -> dict:
     """
-    Measure RAM usage while synthesizing speech from text.
+    Synthesize speech from text.
     :param text: Text to synthesize.
     :param output_file: Path to save the synthesized audio file.
-    :return: Dictionary with output file path and RAM usage in MB.
+    :return: Dictionary with output file path.
     """
     try:
         synthesizer = Synthesizer(Config.SYNTHESIS.PIPER_MODEL_PATH)

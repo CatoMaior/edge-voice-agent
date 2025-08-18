@@ -12,8 +12,8 @@ This module contains core functionality for the pipeline:
 from .config import (
     Config, LoggingConfig, AudioConfig, TranscriptionConfig, LLMConfig, SynthesisConfig
 )
-from .transcriber import Transcriber, get_stats as get_transcription_stats
-from .synthesizer import Synthesizer, get_stats as get_synthesis_stats
+from .transcriber import Transcriber
+from .synthesizer import Synthesizer
 from .log_utils import setup_logging
 
 __all__ = [
@@ -22,9 +22,6 @@ __all__ = [
 
     # Class exports
     'Transcriber', 'Synthesizer',
-
-    # Function exports
-    'get_transcription_stats', 'get_synthesis_stats',
 
     # Logging utilities
     'setup_logging'

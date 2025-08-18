@@ -5,9 +5,6 @@ import numpy as np
 import json
 import time
 from .config import Config
-from metrics.memory import MemoryMetrics
-from metrics.timing import TimingMetrics
-from metrics.performance import RTFMetrics
 import logging
 import traceback
 
@@ -24,9 +21,6 @@ class Transcriber:
 			sys.exit(1)
 		self.logger = logger
 		self.return_stats = return_stats
-		self.memory_metrics = MemoryMetrics()
-		self.timing_metrics = TimingMetrics()
-		self.rtf_metrics = RTFMetrics()
 
 	def __call__(self, audio):
 		if len(audio) == 0:
@@ -34,20 +28,12 @@ class Transcriber:
 				self.logger.warning("Empty audio received for transcription")
 			return "[empty audio]"
 		try:
-			with self.memory_metrics.measure_usage("ram_usage_mb"):
-				with self.timing_metrics.measure_time("transcription_time"):
-					tokens = self.model.generate(audio)
-					transcription = self.tokenizer.decode_batch(tokens)[0]
-
-			# Calculate RTF if audio duration is known
-			if self.audio_duration > 0:
-				transcription_time = self.timing_metrics.get_statistics("transcription_time").max
-				self.rtf_metrics.record_rtf(transcription_time, self.audio_duration)
+			start_time = time.time()
+			tokens = self.model.generate(audio)
+			transcription = self.tokenizer.decode_batch(tokens)[0]
 
 			if self.return_stats:
-				ram_usage = self.memory_metrics.get_statistics("ram_usage_mb").max
-				rtf = self.rtf_metrics.get_statistics("rtf").max if "rtf" in self.rtf_metrics.metrics else 0.0
-				return transcription, ram_usage, rtf
+				return transcription, 0.0  # Return placeholder for RTF
 			return transcription
 		except Exception as e:
 			if self.logger:
@@ -67,16 +53,14 @@ class Transcriber:
 
 def get_stats(file_path: str) -> dict:
 	"""
-	Measure RAM usage and real-time factor while transcribing an audio file.
+	Get transcription from an audio file.
 	:param file_path: Path to the audio file to transcribe.
-	:return: Dictionary with transcription, RAM usage in MB, and real-time factor.
+	:return: Dictionary with transcription.
 	"""
 	transcriber = Transcriber(return_stats=True)
-	transcription, ram, rtf = transcriber.transcribe_from_file(file_path)
+	transcription, _ = transcriber.transcribe_from_file(file_path)
 	return {
-		"transcription": transcription,
-		"ram_usage_mb": ram,
-		"real_time_factor": rtf
+		"transcription": transcription
 	}
 
 if __name__ == "__main__":
@@ -86,6 +70,11 @@ if __name__ == "__main__":
 	parser.add_argument("file_path", type=str, help="Path to the audio file to transcribe.")
 	args = parser.parse_args()
 
+	transcriber = Transcriber(return_stats=True)
+
+	stats = get_stats(args.file_path)
+
+	print(json.dumps(stats, indent=4))
 	transcriber = Transcriber(return_stats=True)
 
 	stats = get_stats(args.file_path)

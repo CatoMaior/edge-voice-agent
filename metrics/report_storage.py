@@ -1,95 +1,51 @@
 """
-Standardized storage for metrics reports.
-
-This module provides functionality for saving reports to a standardized
-filesystem structure with hostname-based folders and latest symlinks.
+Utilities for storing timing reports.
 """
 
 import os
 import datetime
 import socket
-from typing import Optional
-from .constants import LOG_DIRECTORIES
+import logging
 
-def save_report(report_content: str, report_type: str = "timing", filename_prefix: str = "results") -> str:
+def save_timing_report(report_content, base_dir="timing_reports"):
     """
-    Save a report to the appropriate location with timestamp and update 'latest' symlink.
+    Save a timing report to a file.
 
     Args:
-        report_content: The content of the report to save
-        report_type: Type of report (e.g., "timing", "performance", "power")
-        filename_prefix: Prefix for the filename (default: "results")
+        report_content: Content of the report (string)
+        base_dir: Base directory to save the report
 
     Returns:
-        str: The path where the report was saved
+        Path to the saved report file
     """
-    # Get the base directory for this report type
-    if report_type in LOG_DIRECTORIES:
-        base_dir = LOG_DIRECTORIES[report_type]
-    else:
-        base_dir = f"{report_type}_reports"
+    try:
+        # Get hostname to organize reports by machine
+        hostname = socket.gethostname().lower()
 
-    # Make base_dir path absolute (relative to project root)
-    # Find the project root by going up from the current file's directory
-    project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    base_dir = os.path.join(project_root, base_dir)
+        # Create timestamped filename
+        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"timing_{timestamp}.txt"
 
-    # Get hostname
-    hostname = socket.gethostname()
+        # Create directory structure
+        machine_dir = os.path.join(base_dir, hostname)
+        os.makedirs(machine_dir, exist_ok=True)
 
-    # Create hostname directory if it doesn't exist
-    hostname_dir = os.path.join(base_dir, hostname)
-    os.makedirs(hostname_dir, exist_ok=True)
+        # Full path for the report file
+        report_path = os.path.join(machine_dir, filename)
 
-    # Generate filename with timestamp
-    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-    filename = f"{filename_prefix}_{timestamp}.txt"
-    filepath = os.path.join(hostname_dir, filename)
+        # Save the report
+        with open(report_path, "w") as report_file:
+            report_file.write(report_content)
 
-    # Write report to file
-    with open(filepath, 'w') as f:
-        f.write(report_content)
+        # Create a "latest" symlink (overwrite if exists)
+        latest_link = os.path.join(machine_dir, "latest")
+        if os.path.exists(latest_link):
+            os.remove(latest_link)
 
-    # Update 'latest' softlink
-    latest_link = os.path.join(hostname_dir, "latest")
+        os.symlink(os.path.abspath(report_path), latest_link)
 
-    # Remove existing link if it exists
-    if os.path.exists(latest_link) or os.path.islink(latest_link):
-        os.remove(latest_link)
-
-    # Create new link (using relative path)
-    os.symlink(filename, latest_link)
-
-    return filepath
-
-def save_timing_report(report_content: str) -> str:
-    """
-    Save a timing report using the standardized storage system.
-
-    Args:
-        report_content: The content of the timing report
-
-    Returns:
-        str: The path where the report was saved
-    """
-    return save_report(report_content, report_type="timing", filename_prefix="results")
-
-# Rename this function to avoid conflict with the one defined above
-def save_report_legacy(report_text: str, base_dir: str = "metrics_logs", filename: Optional[str] = None) -> str:
-    """Save a report to a file. Re-exported from reporting module for convenience.
-
-    Args:
-        report_text: The formatted report text
-        base_dir: Base directory for logs
-        filename: Optional specific filename
-
-    Returns:
-        Path to the saved file
-    """
-    from .reporting import save_report as reporting_save_report
-    return reporting_save_report(
-        report_text,
-        base_dir=base_dir,
-        filename=filename
-    )
+        return report_path
+    except Exception as e:
+        logging.error(f"Error saving timing report: {str(e)}")
+        return None
 
