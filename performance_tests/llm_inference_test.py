@@ -8,7 +8,7 @@ class LLMInferenceTest(PerformanceTest):
         self.model_name = model_name
         self.metrics["eval_rates"] = []
 
-    def run_test(self, warmup=True):
+    def run_test(self, warmup=False):
         result = get_ollama_stats(self.model_name, warmup=warmup)
         self.add_metric("ram_usages", result["ram_usage_mb"])
         self.add_metric("eval_rates", result["eval_rate"])
