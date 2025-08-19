@@ -1,8 +1,9 @@
+from core import Config
 from .base_test import PerformanceTest
 from .ollama_test_utils import get_stats as get_ollama_stats
 
 class LLMInferenceTest(PerformanceTest):
-    def __init__(self, model_name):
+    def __init__(self, model_name=Config.LLM.MODEL):
         super().__init__("llm_inference", f"LLM inference ({model_name})")
         self.model_name = model_name
         self.metrics["eval_rates"] = []
