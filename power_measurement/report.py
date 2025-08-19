@@ -25,7 +25,7 @@ def format_metric(component_name, stats):
         # Format each statistic as a simple key-value pair
         formatted_key = key.replace('_', ' ').capitalize()
         precision = DEFAULT_PRECISION["power"]
-        result += f"  {formatted_key}: {value:.{precision}} W\n"
+        result += f"  {formatted_key}: {value:.{precision}f} W\n"
 
     return result
 
