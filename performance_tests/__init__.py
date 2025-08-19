@@ -7,6 +7,8 @@ from .utils import calculate_stats, format_results, save_results
 from .run import run_performance_tests
 from .evaluation_texts import texts
 from .ollama_test_utils import get_stats as get_ollama_stats
+from .synthesis_test_utils import get_stats as get_synth_stats
+from .transcription_test_utils import get_stats as get_trans_stats
 
 __all__ = [
     'PerformanceTest',
@@ -18,5 +20,7 @@ __all__ = [
     'save_results',
     'run_performance_tests',
     'texts',
-    'get_ollama_stats'
+    'get_ollama_stats',
+    'get_synth_stats',
+    'get_trans_stats'
 ]
