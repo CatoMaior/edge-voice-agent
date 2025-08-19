@@ -130,22 +130,22 @@ def get_generic_ram_usage():
         time.sleep(1)
         return np.average(ram_usages) if ram_usages else 0.0
 
-def get_stats(model_name, dry_run=False):
+def get_stats(model_name, warmup=False):
     """
     Retrieves statistics for a given model during inference with ollama.
 
     Args:
         model_name (str): The name of the model to run.
-        model_input (str, optional): The input text for the model. Defaults to "Hi!".
+        warmup (bool, optional): Whether to perform a warmup run. Defaults to False.
 
     Returns:
         dict: A dictionary containing the model's statistics, including RAM usage.
     """
 
-    if not dry_run:
-        model_input = "Hi!"
-    else:
+    if warmup:
         model_input = "What's after 1? No explaination just answer"
+    else:
+        model_input = "Hi!"
 
     global chat_completed, ram_usage
     chat_completed = False

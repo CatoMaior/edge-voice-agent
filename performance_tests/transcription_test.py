@@ -6,8 +6,8 @@ class TranscriptionTest(PerformanceTest):
         super().__init__("transcription", "Transcription (moonshine)")
         self.metrics["rtf_values"] = []
 
-    def run_test(self, audio_file, collect_metrics=True):
+    def run_test(self, audio_file):
         result = get_trans_stats(audio_file)
-        self.add_metric("ram_usages", result["ram_usage_mb"], collect_metrics)
-        self.add_metric("rtf_values", result["real_time_factor"], collect_metrics)
+        self.add_metric("ram_usages", result["ram_usage_mb"])
+        self.add_metric("rtf_values", result["real_time_factor"])
         return result

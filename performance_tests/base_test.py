@@ -29,11 +29,8 @@ class PerformanceTest(ABC):
         """Run the test and collect metrics"""
         pass
 
-    def add_metric(self, metric_name, value, collect_metrics=True):
+    def add_metric(self, metric_name, value):
         """Add a metric value to the collection"""
-        if not collect_metrics:
-            return
-
         # Add to both legacy system and new metrics collector
         if metric_name not in self.metrics:
             self.metrics[metric_name] = []
@@ -51,18 +48,18 @@ class PerformanceTest(ABC):
 
         # Handle other metrics
         for metric_name, values in self.metrics.items():
-                if metric_name == "rtf_values":
-                    base_name = "rtf"
-                else:
-                    base_name = metric_name.rstrip("s")
+            if metric_name == "rtf_values":
+                base_name = "rtf"
+            else:
+                base_name = metric_name.rstrip("s")
 
-                stats = self.main_collector.get_statistics(metric_name) or StatisticsResult(0, 0, 0, 0)
+            stats = self.main_collector.get_statistics(metric_name) or StatisticsResult(0, 0, 0, 0)
 
-                results[base_name] = {
-                    "min": stats.min,
-                    "max": stats.max,
-                    "avg": stats.avg,
-                    "std": stats.std_dev
-                }
+            results[base_name] = {
+                "min": stats.min,
+                "max": stats.max,
+                "avg": stats.avg,
+                "std": stats.std_dev
+            }
 
         return results

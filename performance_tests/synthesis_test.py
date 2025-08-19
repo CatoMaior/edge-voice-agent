@@ -6,11 +6,8 @@ class SynthesisTest(PerformanceTest):
         super().__init__("synthesis", "Synthesis (piper)")
         self.metrics["rtf_values"] = []
 
-    def run_test(self, text, output_file, collect_metrics=True):
+    def run_test(self, text, output_file):
         result = get_synth_stats(text, output_file)
-
-        # Check if real_time_factor exists in the result before accessing it
-        if "real_time_factor" in result:
-            self.add_metric("rtf_values", result["real_time_factor"], collect_metrics)
-
+        self.add_metric("rtf_values", result["real_time_factor"])
+        self.add_metric("ram_usages", result["ram_usage_mb"])
         return result

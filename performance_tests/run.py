@@ -22,7 +22,7 @@ def run_performance_tests(run_transcription=True, run_synthesis=True, run_llm=Tr
         os.environ["TOKENIZERS_PARALLELISM"] = "false"
         test_runners.append(TranscriptionTest())
     if run_llm:
-        test_runners.append(LLMInferenceTest(Config.LLM.MODEL))
+        test_runners.append(LLMInferenceTest())
 
     disabled_components = []
     if not run_transcription:
@@ -39,36 +39,14 @@ def run_performance_tests(run_transcription=True, run_synthesis=True, run_llm=Tr
         print("All components disabled. No tests to run.")
         return None
 
-    print("Warming up the system...")
-
-    dry_run_file = f"{output_dir}/dry_run.wav"
-
-    if run_synthesis:
-        synthesis_test = next((t for t in test_runners if t.name == "synthesis"), None)
-        if synthesis_test:
-            result = synthesis_test.run_test("Dry run text", dry_run_file, collect_metrics=False)
-            if "error" in result:
-                print(f"Warning: Dry run synthesis failed: {result['error']}")
-
-    if not run_synthesis and run_transcription:
-        if not os.path.exists(dry_run_file):
-            print(f"Warning: Dry run file {dry_run_file} not found. Transcription dry run may fail.")
-
-    if run_transcription:
-        transcription_test = next((t for t in test_runners if t.name == "transcription"), None)
-        if transcription_test:
-            try:
-                transcription_test.run_test(dry_run_file, collect_metrics=False)
-            except Exception as e:
-                print(f"Warning: Transcription dry run failed: {e}")
-
     if run_llm:
         llm_test = next((t for t in test_runners if t.name == "llm_inference"), None)
         if llm_test:
+            print("Warming up the LLM...")
             try:
-                llm_test.run_test(collect_metrics=False)
+                llm_test.run_test(warmup=True)
             except Exception as e:
-                print(f"Warning: LLM inference dry run failed: {e}")
+                print(f"Warning: LLM inference warm-up failed: {e}")
 
     print("Starting performance test...")
 
