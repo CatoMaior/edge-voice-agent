@@ -99,7 +99,7 @@ def get_mp2_ram_usage():
     Monitors RAM usage on MP2 platforms.
 
     Returns:
-        float: The average RAM usage in MB during the process execution.
+        float: The maximum RAM usage in MB during the process execution.
     """
     # TODO: Implement proper MP2 RAM monitoring
     logging.warning("MP2 RAM monitoring not yet implemented. Using generic method instead.")
@@ -110,10 +110,10 @@ def get_generic_ram_usage():
     Monitors RAM usage on generic platforms.
 
     Returns:
-        float: The average RAM usage in MB during the process execution.
+        float: The maximum RAM usage in MB during the process execution.
     """
     process_name = "ollama"
-    ram_usages = []
+    max_ram_usage = 0
     while not chat_completed:
         ram_usage = 0
         for proc in psutil.process_iter(['name', 'cmdline', 'pid']):
@@ -125,9 +125,9 @@ def get_generic_ram_usage():
                 ram_usage += mem_rss
             except (psutil.NoSuchProcess, psutil.AccessDenied):
                 continue
-        ram_usages.append(ram_usage)
-        time.sleep(1)
-        return np.average(ram_usages) if ram_usages else 0.0
+        max_ram_usage = max(max_ram_usage, ram_usage)
+        time.sleep(0.1)
+    return max_ram_usage
 
 def get_stats(model_name, warmup=False):
     """
