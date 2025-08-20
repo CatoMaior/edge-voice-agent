@@ -83,7 +83,7 @@ def get_jetson_ram_usage():
     """
     from jtop import jtop  # type: ignore
     process_name = "ollama"
-    ram_usages = []
+    max_ram_usage = 0
     with jtop() as jetson:
         while not chat_completed and jetson.ok():
             ram_usage = 0
@@ -91,9 +91,21 @@ def get_jetson_ram_usage():
                 if measurement[9] == process_name:
                     ram_usage += measurement[7]
                     ram_usage += measurement[8]
-                if ram_usage != 0:
-                    ram_usages.append(ram_usage / 1000)
-    return np.average(ram_usages) if ram_usages else 0.0
+            max_ram_usage = max(max_ram_usage, ram_usage / 1000)
+    return max_ram_usage
+    # from jtop import jtop  # type: ignore
+    # process_name = "ollama"
+    # ram_usages = []
+    # with jtop() as jetson:
+    #     while not chat_completed and jetson.ok():
+    #         ram_usage = 0
+    #         for measurement in jetson.processes:
+    #             if measurement[9] == process_name:
+    #                 ram_usage += measurement[7]
+    #                 ram_usage += measurement[8]
+    #             if ram_usage != 0:
+    #                 ram_usages.append(ram_usage / 1000)
+    # return np.average(ram_usages) if ram_usages else 0.0
 
 def get_mp2_ram_usage():
     """
