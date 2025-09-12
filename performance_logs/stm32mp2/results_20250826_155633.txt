@@ -1,0 +1,29 @@
+Performance Test Results
+========================
+
+Disabled Components:
+  - Llm inference (granite3.3:8b)
+
+Synthesis (piper):
+  Rtf values:
+    Minimum: 1.8500
+    Maximum: 1.8749
+    Average: 1.8609
+    Std Dev: 0.0111
+  Ram usages:
+    Minimum: 335.61 MB
+    Maximum: 355.63 MB
+    Average: 344.96 MB
+    Std Dev: 8.95 MB
+
+Transcription (moonshine):
+  Ram usages:
+    Minimum: 1055.03 MB
+    Maximum: 1100.68 MB
+    Average: 1086.04 MB
+    Std Dev: 18.72 MB
+  Rtf values:
+    Minimum: 1.4955
+    Maximum: 1.5430
+    Average: 1.5186
+    Std Dev: 0.0169

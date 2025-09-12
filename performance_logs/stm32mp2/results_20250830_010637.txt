@@ -1,0 +1,18 @@
+Performance Test Results
+========================
+
+Disabled Components:
+  - Transcription (moonshine)
+  - Synthesis (piper)
+
+Llm inference (granite3.3:8b):
+  Ram usages:
+    Minimum: 3481.01 MB
+    Maximum: 3490.66 MB
+    Average: 3485.83 MB
+    Std Dev: 6.83 MB
+  Eval rates:
+    Minimum: 0.000 token/s
+    Maximum: 0.010 token/s
+    Average: 0.005 token/s
+    Std Dev: 0.007 token/s
