@@ -1,0 +1,8 @@
+Power Consumption Report:
+
+Synthesis:
+  Min: 2.02 W
+  Max: 2.3 W
+  Avg: 2.14 W
+  Std dev: 0.0927 W
+
