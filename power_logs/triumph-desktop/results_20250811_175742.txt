@@ -1,0 +1,26 @@
+Power Consumption Report:
+
+Idle:
+  Min: 8.063 W
+  Max: 9.567 W
+  Avg: 8.1382 W
+  Std dev: 0.3363 W
+
+Llm:
+  Min: 32.613 W
+  Max: 33.922 W
+  Avg: 33.177 W
+  Std dev: 0.41099 W
+
+Transcription:
+  Min: 16.397 W
+  Max: 18.413 W
+  Avg: 17.447 W
+  Std dev: 0.58605 W
+
+Synthesis:
+  Min: 16.29 W
+  Max: 18.2 W
+  Avg: 16.928 W
+  Std dev: 0.46732 W
+
