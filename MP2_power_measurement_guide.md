@@ -22,11 +22,11 @@ Remove the 0‑Ω links indicated below so that the onboard shunt resistors are 
 
 ## 3. Power rails and test header
 
-The board exposes the six power domains on the **PWR meas** header. You will use it to pick up the rail voltages.
+The board exposes the six power domains on the **PWR meas** header. You will use it to pick up the rail currents.
 
 ![Power measurement header: rails and GND](mp2_pm_img/testpin.png)
 
-The nominal shunt values and nominal rail voltages are:
+The nominal shunt values and nominal domain voltages are:
 
 | Domain | R_shunt (Ω) | V_domain (V) |
 |:------:|:-----------:|:-------:|
@@ -53,16 +53,7 @@ echo 1500000 > scaling_max_freq
 
 ---
 
-## 5. Connections
-
-- **CH1 (1±)**: differential across the shunt of the domain under test (observe polarity so the average is positive).
-- **CH2 (2±)**: rail voltage referred to **GND** on the PWR meas header (2‑ is GND, 2+ is the selected rail).
-
-> If you prefer, you can measure two shunts at once by using CH1 and CH2 both differentially across two different shunts and repeat a second pass for the corresponding rail voltages.
-
----
-
-## 6. WaveForms setup
+## 5. WaveForms setup
 
 1. Launch WaveForms and open **Scope**.  
    ![Open Scope](mp2_pm_img/scope.png)
@@ -87,7 +78,7 @@ echo 1500000 > scaling_max_freq
 
 ---
 
-## 7. Calculations
+## 6. Calculations
 
 For each domain:
 
@@ -105,7 +96,7 @@ Finally, **sum the six domain powers** to obtain the board total.
 
 ---
 
-## 8. References
+## 7. References
 
 - [STM32MP257F‑EV1 User Manual (UM3359)](https://www.st.com/resource/en/user_manual/um3359-evaluation-board-with-stm32mp257f-mpu-stmicroelectronics.pdf)
 - [ST application note on measuring power on STM32MP2](https://www.st.com/resource/en/application_note/an5730-guidelines-for-measuring-the-system-power-consumption-on-the-stm32mp25x-line-mpus-stmicroelectronics.pdf)
