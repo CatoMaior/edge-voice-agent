@@ -17,3 +17,7 @@ tests/cmake-3.28.0-linux-aarch64.sh
 tests/install_cusparselt.sh
 tests/libcusparse_lt-linux-sbsa-0.5.2.1-archive*
 tests/test.wav
+.vscode/
+piper_models/
+*.pyc
+*.whl

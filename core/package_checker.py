@@ -47,20 +47,32 @@ def is_ignored(path: str, ignore_patterns: List[str], base_dir: str) -> bool:
     rel_path = os.path.relpath(path, base_dir)
 
     for pattern in ignore_patterns:
-        # Handle directory patterns (ending with /)
-        if pattern.endswith('/'):
-            if fnmatch.fnmatch(rel_path + '/', pattern) or fnmatch.fnmatch(rel_path, pattern[:-1]):
-                return True
-            # Check if any parent directory matches
-            path_parts = rel_path.split(os.sep)
-            for i in range(len(path_parts)):
-                parent_path = os.sep.join(path_parts[:i+1])
-                if fnmatch.fnmatch(parent_path + '/', pattern) or fnmatch.fnmatch(parent_path, pattern[:-1]):
+        # Determine if pattern has a slash in the middle
+        has_slash_in_middle = '/' in pattern.rstrip('/')
+        path_parts = rel_path.split(os.sep)
+
+        if not has_slash_in_middle:
+            clean_pat = pattern.rstrip('/')
+            for part in path_parts:
+                if fnmatch.fnmatch(part, clean_pat):
                     return True
-        # Handle file patterns
         else:
-            if fnmatch.fnmatch(rel_path, pattern):
-                return True
+            clean_pat = pattern.lstrip('/')
+            if pattern.endswith('/'):
+                clean_dir_pat = clean_pat.rstrip('/')
+                if fnmatch.fnmatch(rel_path, clean_dir_pat) or fnmatch.fnmatch(rel_path + '/', clean_pat):
+                    return True
+                for i in range(len(path_parts)):
+                    parent_path = '/'.join(path_parts[:i+1])
+                    if fnmatch.fnmatch(parent_path, clean_dir_pat) or fnmatch.fnmatch(parent_path + '/', clean_pat):
+                        return True
+            else:
+                if fnmatch.fnmatch(rel_path, clean_pat):
+                    return True
+                for i in range(len(path_parts)):
+                    parent_path = '/'.join(path_parts[:i+1])
+                    if fnmatch.fnmatch(parent_path, clean_pat):
+                        return True
 
     return False
 
@@ -115,6 +127,8 @@ def find_all_python_files(base_dir: str) -> List[str]:
     # Parse .gitignore file
     gitignore_path = os.path.join(base_dir, '.gitignore')
     ignore_patterns = parse_gitignore(gitignore_path)
+    # Add non-code data directories that shouldn't be scanned
+    ignore_patterns.append('piper_models/')
 
     python_files = []
 
