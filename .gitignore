@@ -21,3 +21,4 @@ tests/test.wav
 piper_models/
 *.pyc
 *.whl
+*.log
